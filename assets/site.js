@@ -237,7 +237,8 @@
       var f = this, email = $('#news-email').value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('#news-email').focus(); return; }
       var done = function () { f.innerHTML = '<div style="padding:13px 16px;color:#F4EFE8;background:#24180F;width:100%">Thanks for subscribing!</div>'; };
-      if (window.CLADB) window.CLADB.subscribe(email, 'footer').then(done, done); else done();
+      var failed = function () { var b = f.querySelector('button'); if (b) b.disabled = false; var n = f.querySelector('.news-err') || f.appendChild(Object.assign(document.createElement('p'), { className: 'news-err' })); n.style.cssText = 'margin:8px 0 0;color:#F3B38A;font-size:13px;width:100%'; n.textContent = 'Sorry, that didn\'t work. Please try again in a minute.'; };
+      if (window.CLADB && window.CLADB.live) { var sb = f.querySelector('button'); if (sb) sb.disabled = true; window.CLADB.subscribe(email, 'footer').then(done, failed); } else done();
     });
   }
 
@@ -509,7 +510,7 @@
       }
       var db = window.CLADB;
       if (db && db.live) db.submitMessage(row).then(function () { show(false); }, function () { location.href = mail; show(true); });
-      else { if (db) db.submitMessage(row); location.href = mail; show(true); }
+      else { location.href = mail; show(true); }
     });
     $('#cf-again').addEventListener('click', function () { form.reset(); syncTopic(); $('#cf-file-name').textContent = 'Choose a PNG, JPG, SVG or PDF'; $('#contact-done').classList.add('hidden'); form.classList.remove('hidden'); });
   }
@@ -567,9 +568,11 @@
         writeCart([]);
       }
       var db = window.CLADB;
-      if (order.newsletter && db) db.subscribe(order.email, 'checkout');
-      if (db && db.live) db.submitOrder(order).then(function () { finish(false); }, function () { location.href = mailHref; finish(true); });
-      else { if (db) db.submitOrder(order); location.href = mailHref; finish(true); }
+      if (db && db.live) db.submitOrder(order).then(function (r) { if (r && r.order_no) id = r.order_no; finish(false); }, function (x) {
+        if (x.status && x.status < 500 && x.status !== 429) { btn.disabled = false; err.textContent = x.message; err.classList.remove('hidden'); err.scrollIntoView({ block: 'center' }); return; }
+        location.href = mailHref; finish(true);
+      });
+      else { location.href = mailHref; finish(true); }
     });
     $('#co-resend').addEventListener('click', function () { if (mailHref) location.href = mailHref; });
   }

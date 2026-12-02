@@ -1,290 +1,755 @@
-/* Custom Leather Apron — admin dashboard */
-document.addEventListener('DOMContentLoaded', function () {
+/* Custom Leather Apron — store admin (talks to api/index.php) */
+(function () {
   'use strict';
-  var DB = window.CLADB, CLA = window.CLA || {};
+
+  /* ================= helpers ================= */
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var money = function (n) { return n == null || isNaN(n) ? '—' : '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
-  var fmtDate = function (d, time) { var x = new Date(d); return x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + (time ? ' · ' + x.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''); };
-  var ago = function (d) { var s = (Date.now() - new Date(d)) / 1000; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + 'm ago'; if (s < 86400) return Math.floor(s / 3600) + 'h ago'; if (s < 604800) return Math.floor(s / 86400) + 'd ago'; return fmtDate(d); };
+  var money0 = function (n) { return '$' + Math.round(n || 0).toLocaleString('en-US'); };
+  var D = function (s) { return new Date(s); };
+  var fmtDate = function (s, time) { var d = D(s); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + (time ? ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''); };
+  var ago = function (s) { var x = (Date.now() - D(s)) / 1000; if (x < 60) return 'just now'; if (x < 3600) return Math.floor(x / 60) + ' min ago'; if (x < 86400) return Math.floor(x / 3600) + ' h ago'; if (x < 86400 * 7) return Math.floor(x / 86400) + ' d ago'; return fmtDate(s); };
+  var DAY = 864e5;
+  var initials = function (s) { return String(s || '?').split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join(''); };
+  var I = {
+    home: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    orders: '<path d="M6 2l-2 4v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-2-4zM4 6h16M16 10a4 4 0 0 1-8 0"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>',
+    inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    tag: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8zM7 7h.01"/>',
+    cog: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+    down: '<path d="M12 4v12M6 10l6 6 6-6M4 20h16"/>',
+    print: '<path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+    left: '<path d="M15 18l-6-6 6-6"/>', right: '<path d="M9 18l6-6-6-6"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+    truck: '<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    hammer: '<path d="M14 6l4 4M3 21l9-9M12.5 5.5l6 6 2.5-2.5-6-6z"/>',
+    send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>', dots: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    ext: '<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'
+  };
+  var icon = function (n, sz) { return '<svg viewBox="0 0 24 24"' + (sz ? ' style="width:' + sz + 'px;height:' + sz + 'px"' : '') + '>' + I[n] + '</svg>'; };
 
-  var ORDER_STATUS = [
-    ['new', 'New'], ['awaiting_payment', 'Awaiting payment'], ['paid', 'Paid'], ['in_production', 'In production'],
-    ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled'], ['refunded', 'Refunded']];
+  var ORDER_STATUS = [['new', 'New'], ['awaiting_payment', 'Awaiting payment'], ['paid', 'Paid'], ['in_production', 'In production'], ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['cancelled', 'Cancelled'], ['refunded', 'Refunded']];
   var MSG_STATUS = [['new', 'New'], ['replied', 'Replied'], ['closed', 'Closed']];
   var PAID = ['paid', 'in_production', 'shipped', 'delivered'];
-  var STATUS_COLOR = { new: '#D07A34', awaiting_payment: '#C9A227', paid: '#2E6297', in_production: '#6A3FB0', shipped: '#14716F', delivered: '#2F7D3A', cancelled: '#A99C8F', refunded: '#A3261B' };
-  var label = function (list, k) { var f = list.filter(function (x) { return x[0] === k; })[0]; return f ? f[1] : k; };
-  var badge = function (k, list) { return '<span class="badge s-' + esc(k) + '">' + esc(label(list || ORDER_STATUS, k)) + '</span>'; };
+  var DEAD = ['cancelled', 'refunded'];
+  var STEPS = [['new', 'Received'], ['awaiting_payment', 'Awaiting payment'], ['paid', 'Paid'], ['in_production', 'In production'], ['shipped', 'Shipped'], ['delivered', 'Delivered']];
+  var COLOR = { new: '#B45309', awaiting_payment: '#CA8A04', paid: '#1D4ED8', in_production: '#6D28D9', shipped: '#0F766E', delivered: '#15803D', cancelled: '#A8A29E', refunded: '#B91C1C' };
+  var lbl = function (list, k) { var f = list.filter(function (x) { return x[0] === k; })[0]; return f ? f[1] : k; };
+  var badge = function (k, list) { return '<span class="badge s-' + esc(k) + '">' + esc(lbl(list || ORDER_STATUS, k)) + '</span>'; };
+  var payBadge = function (o) {
+    if (o.status === 'refunded') return '<span class="badge pay-refunded">Refunded</span>';
+    if (o.status === 'cancelled') return '<span class="badge pay-void">Voided</span>';
+    return PAID.indexOf(o.status) !== -1 ? '<span class="badge pay-paid">Paid</span>' : '<span class="badge pay-unpaid">Unpaid</span>';
+  };
+  var custName = function (o) { return (o.first_name + ' ' + o.last_name).trim(); };
+  var itemCount = function (o) { return (o.items || []).reduce(function (s, i) { return s + i.qty; }, 0); };
+  var addrLines = function (o) { return [custName(o), o.company, o.address1, o.address2, [o.city, [o.state, o.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '), o.country].filter(Boolean); };
 
-  var state = { view: 'overview', orders: [], messages: [], subscribers: [], q: '', filter: 'all' };
+  /* ================= API ================= */
+  var CSRF = '';
+  function api(route, data) {
+    var opt = { method: data === undefined ? 'GET' : 'POST', credentials: 'same-origin', headers: { 'X-CSRF': CSRF } };
+    if (data !== undefined) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(data); }
+    return fetch('api/?r=' + route, opt).then(function (r) {
+      return r.json().catch(function () { throw new Error('The server returned an unexpected response.'); }).then(function (j) {
+        if (r.status === 401 && route !== 'admin/login' && route !== 'admin/session') showAuth('login');
+        if (!j.ok) { var e = new Error(j.error || 'Request failed'); e.status = r.status; throw e; }
+        return j;
+      });
+    });
+  }
 
-  function toast(t) { var el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 2200); }
+  /* ================= state ================= */
+  var S = { orders: [], events: [], messages: [], subscribers: [], admins: [], settings: {}, me: null, customers: [], byOrder: {} };
+  var UI = { range: 30, ordersTab: 'all', ordersQ: '', ordersPage: 1, ordersSort: 'new', ordersRange: 'all', sel: {}, custQ: '', custSort: 'recent', msgTab: 'all', msgQ: '', subQ: '' };
+  try { var saved = JSON.parse(localStorage.getItem('cla_admin_ui') || '{}'); if (saved.range) UI.range = saved.range; } catch (e) { /* storage unavailable */ }
+  function saveUI() { try { localStorage.setItem('cla_admin_ui', JSON.stringify({ range: UI.range })); } catch (e) { /* storage unavailable */ } }
+
+  function load(silent) {
+    return api('admin/data').then(function (d) {
+      S.orders = d.orders; S.events = d.events; S.messages = d.messages; S.subscribers = d.subscribers; S.admins = d.admins; S.settings = d.settings; S.me = d.me;
+      S.byOrder = {}; S.events.forEach(function (e) { (S.byOrder[e.order_id] = S.byOrder[e.order_id] || []).push(e); });
+      buildCustomers(); renderNav(); renderUser();
+      if (!silent) route();
+    });
+  }
+  function buildCustomers() {
+    var map = {};
+    function get(email, name) {
+      var k = String(email).toLowerCase();
+      if (!map[k]) map[k] = { email: email, name: name || '', orders: [], messages: [], spent: 0, first: null, last: null, city: '', country: '', phone: '', sub: false };
+      if (name && !map[k].name) map[k].name = name;
+      return map[k];
+    }
+    S.orders.slice().reverse().forEach(function (o) {
+      var c = get(o.email, custName(o)); c.name = custName(o); c.orders.push(o);
+      if (DEAD.indexOf(o.status) === -1) c.spent += o.total;
+      c.first = c.first || o.created_at; c.last = o.created_at; c.city = o.city; c.country = o.country; c.phone = o.phone || c.phone;
+    });
+    S.messages.forEach(function (m) { var c = get(m.email, m.name); c.messages.push(m); if (!c.last || m.created_at > c.last) c.last = m.created_at; if (!c.first || m.created_at < c.first) c.first = m.created_at; if (!c.phone && m.phone) c.phone = m.phone; });
+    S.subscribers.forEach(function (s) { var k = s.email.toLowerCase(); if (map[k]) map[k].sub = true; });
+    S.customers = Object.keys(map).map(function (k) { var c = map[k]; c.orders.reverse(); return c; });
+  }
+  function findCustomer(email) { return S.customers.filter(function (x) { return x.email.toLowerCase() === String(email).toLowerCase(); })[0]; }
+
+  /* ================= toasts & modals ================= */
+  function toast(t, err) {
+    var el = document.createElement('div'); el.className = 'toast' + (err ? ' err' : ''); el.textContent = t;
+    $('#toasts').appendChild(el); setTimeout(function () { el.remove(); }, err ? 4500 : 2400);
+  }
+  function modal(o) {
+    var root = $('#modal-root');
+    root.innerHTML = '<div class="modal-bg"><div class="modal' + (o.wide ? ' wide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="m-title">' +
+      '<div class="modal-h"><h2 id="m-title">' + esc(o.title) + '</h2><button type="button" class="icon-btn" data-close aria-label="Close">' + icon('x') + '</button></div>' +
+      '<div class="modal-b">' + o.body + '</div><div class="modal-f">' + (o.foot || '') + '</div></div></div>';
+    var bg = $('.modal-bg', root);
+    var onKey = function (e) { if (e.key === 'Escape') close(); };
+    var close = function () { root.innerHTML = ''; document.removeEventListener('keydown', onKey); };
+    document.addEventListener('keydown', onKey);
+    bg.addEventListener('mousedown', function (e) { if (e.target === bg) close(); });
+    $$('[data-close]', root).forEach(function (b) { b.addEventListener('click', close); });
+    var f = $('input:not([type=hidden]),textarea,select', $('.modal-b', root)); if (f) setTimeout(function () { f.focus(); }, 30);
+    if (o.onOpen) o.onOpen($('.modal', root), close);
+    return close;
+  }
+  function confirmBox(title, html, okLabel, fn) {
+    modal({ title: title, body: '<p style="margin:0">' + html + '</p>', foot: '<button class="btn" data-close>Cancel</button><button class="btn danger-solid" id="m-ok">' + esc(okLabel) + '</button>',
+      onOpen: function (m, close) { $('#m-ok', m).addEventListener('click', function () { this.disabled = true; fn().then(close, function (e) { toast(e.message, true); close(); }); }); } });
+  }
+  function busy(btn, p) { btn.disabled = true; return p.then(function (r) { btn.disabled = false; return r; }, function (e) { btn.disabled = false; throw e; }); }
+
+  /* ================= auth ================= */
+  function showAuth(which) {
+    $('#boot').classList.add('hidden'); $('#app').classList.add('hidden'); $('#auth').classList.remove('hidden');
+    $('#login-form').classList.toggle('hidden', which !== 'login');
+    $('#setup-form').classList.toggle('hidden', which !== 'setup');
+    $('#auth-offline').classList.toggle('hidden', which !== 'offline');
+    var f = which === 'login' ? $('#lg-email') : which === 'setup' ? $('#su-key') : null; if (f) f.focus();
+  }
+  function authErr(form, msg) { var e = $('.form-err', form); e.textContent = msg; e.classList.toggle('hidden', !msg); }
+  $('#login-form').addEventListener('submit', function (e) {
+    e.preventDefault(); var f = this, b = $('button', f); authErr(f, '');
+    busy(b, api('admin/login', { email: $('#lg-email').value.trim(), password: $('#lg-pass').value })).then(function (r) { CSRF = r.csrf; $('#lg-pass').value = ''; start(); }, function (x) { authErr(f, x.message); });
+  });
+  $('#setup-form').addEventListener('submit', function (e) {
+    e.preventDefault(); var f = this, b = $('button', f); authErr(f, '');
+    busy(b, api('admin/setup', { setup_key: $('#su-key').value.trim(), name: $('#su-name').value.trim(), email: $('#su-email').value.trim(), password: $('#su-pass').value }))
+      .then(function (r) { CSRF = r.csrf; $('#su-pass').value = ''; start(); toast('Welcome! Your admin account is ready.'); }, function (x) { authErr(f, x.message); });
+  });
+  $('#logout').addEventListener('click', function () { api('admin/logout', {}).then(function () { history.replaceState(null, '', location.pathname); showAuth('login'); }); });
+
+  function start() {
+    $('#boot').classList.remove('hidden');
+    load(true).then(function () {
+      $('#auth').classList.add('hidden'); $('#boot').classList.add('hidden'); $('#app').classList.remove('hidden');
+      route();
+    }, function (e) { if (e.status !== 401) { toast(e.message, true); showAuth('login'); } });
+  }
+
+  /* ================= shell ================= */
+  var NAV = [['dashboard', 'Dashboard', 'home'], ['orders', 'Orders', 'orders'], ['customers', 'Customers', 'users'], ['messages', 'Messages', 'inbox'], ['subscribers', 'Subscribers', 'mail'], ['products', 'Products', 'tag'], ['settings', 'Settings', 'cog']];
+  function renderNav() {
+    var cur = location.hash.slice(1).split(/[/?]/)[0] || 'dashboard';
+    var counts = { orders: S.orders.filter(function (o) { return o.status === 'new'; }).length, messages: S.messages.filter(function (m) { return m.status === 'new'; }).length };
+    $('#side-nav').innerHTML = NAV.map(function (n, i) {
+      return (i === 5 ? '<div class="sec">Store</div>' : '') + '<a href="#' + n[0] + '" class="' + (cur === n[0] ? 'on' : '') + '">' + icon(n[2]) + n[1] + (counts[n[0]] ? '<span class="count">' + counts[n[0]] + '</span>' : '') + '</a>';
+    }).join('');
+    var nNew = counts.orders + counts.messages;
+    document.title = (nNew ? '(' + nNew + ') ' : '') + 'Store Admin | Custom Leather Apron';
+  }
+  function renderUser() {
+    var m = S.me || {}; $('#avatar').textContent = initials(m.name || m.email); $('#user-name').textContent = m.name || m.email; $('#user-email').textContent = m.email;
+  }
+  $('#user-btn').addEventListener('click', function (e) { e.stopPropagation(); var mm = $('#user-menu'); mm.classList.toggle('hidden'); this.setAttribute('aria-expanded', String(!mm.classList.contains('hidden'))); });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#user-menu')) $('#user-menu').classList.add('hidden');
+    if (!e.target.closest('.gsearch')) $('#gresults').classList.add('hidden');
+    var dm = e.target.closest('[data-menu]');
+    $$('.menu[data-pop]').forEach(function (m) { if (!dm || m !== dm.nextElementSibling) m.classList.add('hidden'); });
+    if (dm) { e.preventDefault(); dm.nextElementSibling.classList.toggle('hidden'); }
+    else if (e.target.closest('.menu[data-pop] button')) e.target.closest('.menu').classList.add('hidden');
+  });
+  $('#menu-btn').addEventListener('click', function () { $('#side').classList.add('open'); $('#side-scrim').classList.add('on'); });
+  $('#side-scrim').addEventListener('click', closeSide);
+  function closeSide() { $('#side').classList.remove('open'); $('#side-scrim').classList.remove('on'); }
+  $('#refresh').addEventListener('click', function () { var b = this; busy(b, load()).then(function () { toast('Up to date'); }, function (e) { toast(e.message, true); }); });
+
+  // global search
+  var gIdx = -1;
+  $('#gsearch').addEventListener('input', function () {
+    var q = this.value.trim().toLowerCase(), box = $('#gresults'); gIdx = -1;
+    if (q.length < 2) { box.classList.add('hidden'); return; }
+    var o = S.orders.filter(function (x) { return [x.order_no, x.email, custName(x), x.city, x.tracking].join(' ').toLowerCase().indexOf(q) !== -1; }).slice(0, 6);
+    var c = S.customers.filter(function (x) { return (x.name + ' ' + x.email).toLowerCase().indexOf(q) !== -1; }).slice(0, 5);
+    var m = S.messages.filter(function (x) { return [x.name, x.email, x.topic, x.message].join(' ').toLowerCase().indexOf(q) !== -1; }).slice(0, 4);
+    var h = '';
+    if (o.length) h += '<div class="g-sec">Orders</div>' + o.map(function (x) { return '<a href="#orders/' + x.id + '"><span><b>' + esc(x.order_no) + '</b> · ' + esc(custName(x)) + '</span><span class="muted">' + money(x.total) + '</span></a>'; }).join('');
+    if (c.length) h += '<div class="g-sec">Customers</div>' + c.map(function (x) { return '<a href="#customers/' + encodeURIComponent(x.email) + '"><span><b>' + esc(x.name || x.email) + '</b></span><span class="muted">' + esc(x.email) + '</span></a>'; }).join('');
+    if (m.length) h += '<div class="g-sec">Messages</div>' + m.map(function (x) { return '<a href="#messages/' + x.id + '"><span><b>' + esc(x.name) + '</b> · ' + esc(x.topic || 'Message') + '</span><span class="muted">' + ago(x.created_at) + '</span></a>'; }).join('');
+    box.innerHTML = h || '<div class="g-none">No results for “' + esc(this.value) + '”</div>';
+    box.classList.remove('hidden');
+  });
+  $('#gsearch').addEventListener('keydown', function (e) {
+    var links = $$('#gresults a');
+    if (e.key === 'Escape') { $('#gresults').classList.add('hidden'); this.blur(); return; }
+    if (!links.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); gIdx = (gIdx + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length; links.forEach(function (l, i) { l.classList.toggle('sel', i === gIdx); }); }
+    if (e.key === 'Enter') { e.preventDefault(); (links[gIdx] || links[0]).click(); }
+  });
+  $('#gresults').addEventListener('click', function (e) { if (e.target.closest('a')) { $('#gsearch').value = ''; this.classList.add('hidden'); } });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !$('#app').classList.contains('hidden')) { e.preventDefault(); $('#gsearch').focus(); }
+  });
+
+  /* ================= router ================= */
+  window.addEventListener('hashchange', route);
+  function route() {
+    if ($('#app').classList.contains('hidden')) return;
+    var h = location.hash.slice(1).split('?')[0], parts = h.split('/'), v = parts[0] || 'dashboard', arg = parts.slice(1).join('/');
+    closeSide(); renderNav(); $('#modal-root').innerHTML = '';
+    var fn = { dashboard: vDashboard, orders: arg ? vOrder : vOrders, customers: arg ? vCustomer : vCustomers, messages: vMessages, subscribers: vSubscribers, products: vProducts, settings: vSettings }[v] || vDashboard;
+    fn(decodeURIComponent(arg || ''));
+    $('#view').focus({ preventScroll: true });
+    if (v !== 'messages' || !arg) window.scrollTo(0, 0);
+  }
+  function view(html) { $('#view').innerHTML = html; }
+  function ph(title, sub, actions, back) {
+    return (back ? '<a class="back" href="' + back[0] + '">' + icon('left', 15) + esc(back[1]) + '</a>' : '') +
+      '<div class="ph"><div><div class="ph-title"><h1>' + title + '</h1></div>' + (sub ? '<p>' + sub + '</p>' : '') + '</div><div class="ph-actions">' + (actions || '') + '</div></div>';
+  }
+  function emptyState(ic, t, s) { return '<div class="empty">' + icon(ic) + '<b>' + t + '</b>' + (s || '') + '</div>'; }
   function csv(rows, cols, name) {
     var q = function (v) { v = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var out = [cols.map(function (c) { return c[1]; }).join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return q(typeof c[0] === 'function' ? c[0](r) : r[c[0]]); }).join(','); })).join('\n');
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], { type: 'text/csv' })); a.download = name + '-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + out], { type: 'text/csv' })); a.download = name + '-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
   }
-
-  // ---------- auth ----------
-  function showLogin() { $('#login').classList.remove('hidden'); $('#app').classList.add('hidden'); $('#lg-email').focus(); }
-  function showApp(user) {
-    $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
-    $('#who').textContent = user.demo ? 'Demo mode' : 'Signed in as ' + user.email;
-    $('#mode').textContent = DB.live ? 'Live' : 'Demo'; $('#mode').className = 'mode ' + (DB.live ? 'live' : 'demo');
-    $('#demo-bar').classList.toggle('hidden', DB.live);
-    $('#logout').classList.toggle('hidden', !DB.live);
-    var hash = location.hash.slice(1); if (['overview', 'orders', 'messages', 'subscribers', 'products', 'setup'].indexOf(hash) !== -1) state.view = hash;
-    load();
+  function liveSearch(id, key, rerender) {
+    var qi = $(id); if (!qi) return;
+    qi.addEventListener('input', function () { UI[key] = qi.value; var p = qi.selectionStart; rerender(); var n = $(id); n.focus(); n.setSelectionRange(p, p); });
   }
-  $('#login-form').addEventListener('submit', function (e) {
-    e.preventDefault(); var err = $('#lg-err'), btn = this.querySelector('button'); err.classList.add('hidden'); btn.disabled = true; btn.textContent = 'Signing in…';
-    DB.admin.signIn($('#lg-email').value.trim(), $('#lg-pass').value).then(function (u) { showApp(u); }, function (x) {
-      err.textContent = /invalid/i.test(x.message || '') ? 'Wrong email or password.' : (x.message || 'Could not sign in.'); err.classList.remove('hidden');
-    }).then(function () { btn.disabled = false; btn.textContent = 'Sign in'; });
-  });
-  $('#logout').addEventListener('click', function () { DB.admin.signOut().then(showLogin); });
+  var ORDER_COLS = [['order_no', 'Order'], ['created_at', 'Date'], ['status', 'Status'], ['first_name', 'First name'], ['last_name', 'Last name'], ['email', 'Email'], ['phone', 'Phone'], ['company', 'Company'],
+    ['address1', 'Address 1'], ['address2', 'Address 2'], ['city', 'City'], ['state', 'State'], ['zip', 'ZIP'], ['country', 'Country'],
+    [function (o) { return (o.items || []).map(function (i) { return i.qty + ' x ' + i.name + (i.color ? ' (' + i.color + ')' : '') + (i.engraving ? ' [' + i.engraving + ']' : ''); }).join('; '); }, 'Items'],
+    ['subtotal', 'Subtotal'], ['shipping', 'Shipping'], ['total', 'Total'], ['carrier', 'Carrier'], ['tracking', 'Tracking'], ['notes', 'Customer notes'], ['admin_notes', 'Internal notes']];
+  var CUST_COLS = [['name', 'Name'], ['email', 'Email'], ['phone', 'Phone'], ['city', 'City'], ['country', 'Country'], [function (c) { return c.orders.length; }, 'Orders'], [function (c) { return c.spent.toFixed(2); }, 'Spent'], ['first', 'First seen'], ['last', 'Last activity'], [function (c) { return c.sub ? 'yes' : 'no'; }, 'Subscriber']];
 
-  // ---------- data ----------
-  function load() {
-    $('#view').innerHTML = '<div class="empty">Loading…</div>';
-    Promise.all([DB.admin.list('orders'), DB.admin.list('messages'), DB.admin.list('subscribers')]).then(function (r) {
-      state.orders = r[0]; state.messages = r[1]; state.subscribers = r[2];
-      var newO = state.orders.filter(function (o) { return o.status === 'new'; }).length, newM = state.messages.filter(function (m) { return m.status === 'new'; }).length;
-      $('#nb-orders').textContent = newO || ''; $('#nb-messages').textContent = newM || '';
-      render();
-    }, function (e) {
-      if (DB.live && /JWT|permission|row-level|401|403/i.test(e.message || '')) { $('#view').innerHTML = '<div class="card empty"><b>No access</b>This account isn\'t on the admin list. Add its email to the <code>admins</code> table in Supabase.</div>'; return; }
-      $('#view').innerHTML = '<div class="card empty"><b>Couldn\'t load data</b>' + esc(e.message || e) + '</div>';
-    });
+  /* ================= dashboard ================= */
+  function inRange(list, from, to) { return list.filter(function (x) { var t = D(x.created_at).getTime(); return t >= from && t < to; }); }
+  function sumT(list) { return list.reduce(function (s, o) { return s + o.total; }, 0); }
+  function deltaHtml(cur, prev) {
+    if (UI.range === 'all') return '';
+    if (!prev && !cur) return '<span class="delta flat">—</span>';
+    if (!prev) return '<span class="delta up">New</span>';
+    var r = Math.round((cur - prev) / prev * 100);
+    return '<span class="delta ' + (r > 0 ? 'up' : r < 0 ? 'down' : 'flat') + '">' + (r > 0 ? '↑' : r < 0 ? '↓' : '') + Math.abs(r) + '%</span>';
   }
+  function vDashboard() {
+    var now = Date.now(), oldest = S.orders.length ? D(S.orders[S.orders.length - 1].created_at).getTime() : now;
+    var days = UI.range === 'all' ? Math.max(30, Math.ceil((now - oldest) / DAY) + 1) : UI.range;
+    var from = now - days * DAY, pfrom = from - days * DAY;
+    var live = S.orders.filter(function (o) { return DEAD.indexOf(o.status) === -1; });
+    var cur = inRange(live, from, now + 1), prev = inRange(live, pfrom, from);
+    var paidCur = cur.filter(function (o) { return PAID.indexOf(o.status) !== -1; }), paidPrev = prev.filter(function (o) { return PAID.indexOf(o.status) !== -1; });
+    var firsts = {}; S.orders.slice().reverse().forEach(function (o) { var k = o.email.toLowerCase(); if (!firsts[k]) firsts[k] = D(o.created_at).getTime(); });
+    var newC = Object.keys(firsts).filter(function (k) { return firsts[k] >= from; }).length, newP = Object.keys(firsts).filter(function (k) { return firsts[k] >= pfrom && firsts[k] < from; }).length;
+    var aov = cur.length ? sumT(cur) / cur.length : 0, aovP = prev.length ? sumT(prev) / prev.length : 0;
+    var rangeLbl = UI.range === 'all' ? 'all time' : UI.range === 365 ? 'last 12 months' : 'last ' + UI.range + ' days';
+    var cmp = UI.range === 'all' ? '' : 'vs previous period';
 
-  // ---------- navigation ----------
-  function go(v) { state.view = v; state.q = ''; state.filter = 'all'; history.replaceState(null, '', '#' + v); render(); $('#side').classList.remove('open'); window.scrollTo(0, 0); }
-  $$('.side-nav button').forEach(function (b) { b.addEventListener('click', function () { go(b.getAttribute('data-view')); }); });
-  document.addEventListener('click', function (e) { var g = e.target.closest('[data-goto]'); if (g) go(g.getAttribute('data-goto')); });
-  $('#menu-btn').addEventListener('click', function () { $('#side').classList.toggle('open'); });
-  $('#refresh').addEventListener('click', function () { load(); toast('Refreshed'); });
+    var nNew = S.orders.filter(function (o) { return o.status === 'new'; }).length;
+    var stale = S.orders.filter(function (o) { return o.status === 'awaiting_payment' && now - D(o.updated_at || o.created_at) > 3 * DAY; }).length;
+    var toShip = S.orders.filter(function (o) { return o.status === 'paid' || o.status === 'in_production'; }).length;
+    var quote = S.orders.filter(function (o) { return o.shipping == null && DEAD.indexOf(o.status) === -1 && PAID.indexOf(o.status) === -1; }).length;
+    var unread = S.messages.filter(function (m) { return m.status === 'new'; }).length;
+    var attn = [['orders?tab=new', 'New orders to confirm', nNew, 'orders', 'var(--warn-l)', 'var(--warn)'],
+      ['orders?tab=quote', 'Shipping cost to quote', quote, 'truck', '#FEF9C3', '#854D0E'],
+      ['orders?tab=awaiting_payment', 'Awaiting payment over 3 days', stale, 'clock', 'var(--bad-l)', 'var(--bad)'],
+      ['orders?tab=toship', 'Paid, to make and ship', toShip, 'hammer', 'var(--violet-l)', 'var(--violet)'],
+      ['messages', 'Unread messages', unread, 'inbox', 'var(--info-l)', 'var(--info)']];
 
-  var TITLES = { overview: 'Overview', orders: 'Orders', messages: 'Messages', subscribers: 'Subscribers', products: 'Products', setup: 'Setup & database' };
-  function render() {
-    $$('.side-nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-view') === state.view); });
-    $('#view-title').textContent = TITLES[state.view];
-    ({ overview: vOverview, orders: vOrders, messages: vMessages, subscribers: vSubscribers, products: vProducts, setup: vSetup })[state.view]();
-  }
-
-  // ---------- overview ----------
-  function vOverview() {
-    var O = state.orders, active = O.filter(function (o) { return ['cancelled', 'refunded'].indexOf(o.status) === -1; });
-    var paid = O.filter(function (o) { return PAID.indexOf(o.status) !== -1; });
-    var sum = function (a) { return a.reduce(function (s, o) { return s + Number(o.total || 0); }, 0); };
-    var since = Date.now() - 30 * 864e5, last30 = active.filter(function (o) { return new Date(o.created_at) >= since; });
-    var todo = O.filter(function (o) { return o.status === 'new' || o.status === 'awaiting_payment'; }).length;
-    var toShip = O.filter(function (o) { return o.status === 'paid' || o.status === 'in_production'; }).length;
-    // daily series
-    var days = [], map = {}; for (var i = 29; i >= 0; i--) { var d = new Date(Date.now() - i * 864e5); var k = d.toISOString().slice(0, 10); days.push(k); map[k] = 0; }
-    last30.forEach(function (o) { var k = new Date(o.created_at).toISOString().slice(0, 10); if (k in map) map[k] += Number(o.total || 0); });
-    var max = Math.max.apply(null, days.map(function (k) { return map[k]; }).concat([1]));
-    var W = 600, H = 200, bw = W / 30;
-    var bars = days.map(function (k, i) { var h = map[k] / max * (H - 10); return '<rect class="bar' + (map[k] ? ' hi' : '') + '" x="' + (i * bw + 2) + '" y="' + (H - h) + '" width="' + (bw - 4) + '" height="' + Math.max(h, 2) + '" rx="2"><title>' + k + ': ' + money(map[k]) + '</title></rect>'; }).join('');
-    var ticks = '<div class="chart-x">' + [0, 10, 20, 29].map(function (i) { return '<span>' + new Date(days[i] + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '</span>'; }).join('') + '</div>';
-    // statuses
-    var counts = {}; O.forEach(function (o) { counts[o.status] = (counts[o.status] || 0) + 1; });
-    var statusRows = ORDER_STATUS.filter(function (s) { return counts[s[0]]; }).map(function (s) { return '<div class="sl-row"><span style="width:120px">' + s[1] + '</span><span class="track"><i style="width:' + (counts[s[0]] / O.length * 100) + '%;background:' + STATUS_COLOR[s[0]] + '"></i></span><b>' + counts[s[0]] + '</b></div>'; }).join('') || '<div class="empty">No orders yet</div>';
-    // top products
-    var tp = {}; active.forEach(function (o) { (o.items || []).forEach(function (it) { var k = it.name; tp[k] = tp[k] || { name: k, qty: 0, rev: 0, photo: it.photo }; tp[k].qty += it.qty; tp[k].rev += it.qty * it.price; }); });
+    var counts = {}; S.orders.forEach(function (o) { counts[o.status] = (counts[o.status] || 0) + 1; });
+    var maxC = Math.max.apply(null, ORDER_STATUS.map(function (s) { return counts[s[0]] || 0; }).concat([1]));
+    var tp = {}; cur.forEach(function (o) { (o.items || []).forEach(function (i) { var k = i.name; tp[k] = tp[k] || { name: k, qty: 0, rev: 0, photo: i.photo }; tp[k].qty += i.qty; tp[k].rev += i.qty * i.price; }); });
     var top = Object.keys(tp).map(function (k) { return tp[k]; }).sort(function (a, b) { return b.rev - a.rev; }).slice(0, 5);
-    var topHtml = top.length ? top.map(function (p) { return '<div class="line-item">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : '') + '<div><b>' + esc(p.name) + '</b><small>' + p.qty + ' sold</small></div><b>' + money(p.rev) + '</b></div>'; }).join('') : '<div class="empty">No sales yet</div>';
-    var recent = O.slice(0, 6);
-    $('#view').innerHTML =
-      '<div class="grid-kpi">' +
-        kpi('Paid sales', money(sum(paid)), paid.length + ' paid orders', true) +
-        kpi('Orders (30 days)', last30.length, money(sum(last30)) + ' order value') +
-        kpi('Avg. order value', active.length ? money(sum(active) / active.length) : '—', 'Excl. cancelled & refunded') +
-        kpi('Needs action', todo, 'New or awaiting payment') +
-        kpi('To make & ship', toShip, 'Paid or in production') +
-        kpi('Unread messages', state.messages.filter(function (m) { return m.status === 'new'; }).length, state.subscribers.length + ' newsletter subscribers') +
+    var feed = S.events.slice().sort(function (a, b) { return a.created_at < b.created_at ? 1 : a.created_at > b.created_at ? -1 : b.id - a.id; }).slice(0, 8);
+    var orderById = {}; S.orders.forEach(function (o) { orderById[o.id] = o; });
+    var first = (S.me.name || '').split(' ')[0];
+
+    view(ph('Dashboard', (first ? 'Hi ' + esc(first) + ', here’s' : 'Here’s') + ' how the store is doing over the ' + rangeLbl + '.',
+      '<div class="seg" role="group" aria-label="Date range">' + [[7, '7 days'], [30, '30 days'], [90, '90 days'], [365, '12 months'], ['all', 'All time']].map(function (r) { return '<button type="button" data-range="' + r[0] + '" class="' + (String(UI.range) === String(r[0]) ? 'on' : '') + '">' + r[1] + '</button>'; }).join('') + '</div>') +
+      '<div class="kpis">' +
+        kpi('Paid sales', money(sumT(paidCur)), deltaHtml(sumT(paidCur), sumT(paidPrev)) + cmp, 'Orders marked paid, in production, shipped or delivered') +
+        kpi('Orders', cur.length, deltaHtml(cur.length, prev.length) + cmp, 'Excludes cancelled and refunded orders') +
+        kpi('Average order', cur.length ? money(aov) : '—', deltaHtml(aov, aovP) + cmp) +
+        kpi('New customers', newC, deltaHtml(newC, newP) + cmp, 'People whose first order was in this period') +
       '</div>' +
-      '<div class="row2"><div class="card"><h2>Order value · last 30 days <small>' + money(sum(last30)) + '</small></h2><svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Daily order value for the last 30 days">' + bars + '</svg>' + ticks + '</div>' +
-      '<div class="card"><h2>Orders by status</h2><div class="status-list">' + statusRows + '</div></div></div>' +
-      '<div class="row2"><div class="card"><h2>Recent orders <button type="button" class="btn sm" data-goto="orders">View all</button></h2>' + (recent.length ? orderTable(recent, true) : emptyOrders()) + '</div>' +
-      '<div class="card"><h2>Top products</h2>' + topHtml + '</div></div>';
-    bindOrderRows();
+      '<div class="row2"><div class="card"><div class="card-h"><h2>Order value</h2><span class="muted">' + money(sumT(cur)) + ' from ' + cur.length + ' order' + (cur.length === 1 ? '' : 's') + '</span></div>' + chart(cur, days, now) + '</div>' +
+      '<div class="card"><div class="card-h"><h2>Needs attention</h2></div><div class="attn">' + attn.map(function (a) {
+        return '<a href="#' + a[0] + '"><span class="dot" style="background:' + a[4] + ';color:' + a[5] + '">' + icon(a[3]) + '</span><span>' + a[1] + '</span><b class="num' + (a[2] ? '' : ' zero') + '">' + a[2] + '</b></a>';
+      }).join('') + '</div></div></div>' +
+      '<div class="row2"><div class="card"><div class="card-h"><h2>Recent orders</h2><a href="#orders" class="btn sm">View all</a></div>' +
+        (S.orders.length ? orderTable(S.orders.slice(0, 6), false, true) : emptyState('orders', 'No orders yet', 'Orders placed on the website will show up here.')) + '</div>' +
+      '<div class="col"><div class="card"><div class="card-h"><h2>Orders by status</h2><span class="muted">All time</span></div><div class="card-b bars">' +
+        (S.orders.length ? ORDER_STATUS.map(function (s) { var n = counts[s[0]] || 0; return '<div class="b-row"><span>' + s[1] + '</span><span class="track"><i style="width:' + (n / maxC * 100) + '%;background:' + COLOR[s[0]] + '"></i></span><b class="num">' + n + '</b></div>'; }).join('') : '<p class="muted" style="margin:0">No orders yet.</p>') +
+      '</div></div>' +
+      '<div class="card"><div class="card-h"><h2>Top products</h2><span class="muted">' + esc(rangeLbl) + '</span></div><div class="mini-list">' +
+        (top.length ? top.map(function (p) { return '<div>' + (p.photo ? '<img class="thumb" src="' + esc(p.photo) + '" alt="">' : '') + '<span><b>' + esc(p.name) + '</b><br><small class="muted">' + p.qty + ' sold</small></span><span class="r strong num">' + money(p.rev) + '</span></div>'; }).join('') : '<div class="muted">No sales in this period.</div>') +
+      '</div></div></div></div>' +
+      '<div class="card"><div class="card-h"><h2>Recent activity</h2></div>' + (feed.length ? '<ul class="feed">' + feed.map(function (e) {
+        var o = orderById[e.order_id];
+        return '<li class="k-' + esc(e.type) + '">' + (o ? '<a href="#orders/' + o.id + '"><b>' + esc(o.order_no) + '</b></a> · ' : '') + esc(e.message) + (e.actor ? ' <span class="muted">by ' + esc(e.actor) + '</span>' : '') + '<div class="when">' + ago(e.created_at) + '</div></li>';
+      }).join('') + '</ul>' : '<div class="card-b muted">Nothing yet.</div>') + '</div>');
+    $$('[data-range]').forEach(function (b) { b.addEventListener('click', function () { var r = b.getAttribute('data-range'); UI.range = r === 'all' ? 'all' : +r; saveUI(); vDashboard(); }); });
+    bindRows(); bindChart();
   }
-  function kpi(t, v, s, accent) { return '<div class="kpi' + (accent ? ' accent' : '') + '"><span>' + t + '</span><b>' + v + '</b><small>' + s + '</small></div>'; }
-  function emptyOrders() { return '<div class="empty"><b>No orders yet</b>' + (DB.live ? 'Orders placed at checkout will appear here.' : 'Place a test order on the website, or load sample data from the bar above.') + '</div>'; }
+  function kpi(l, v, s, title) { return '<div class="card kpi"' + (title ? ' title="' + esc(title) + '"' : '') + '><div class="k-l">' + l + '</div><div class="k-v num">' + v + '</div><div class="k-s">' + (s || '&nbsp;') + '</div></div>'; }
+  function chart(list, days, now) {
+    var bucket = days > 120 ? 30 : days > 45 ? 7 : 1, n = Math.ceil(days / bucket), b = [];
+    var end = new Date(now); end.setHours(23, 59, 59, 999);
+    for (var i = n - 1; i >= 0; i--) { var to = end.getTime() - i * bucket * DAY; b.push({ fr: to - bucket * DAY, to: to, v: 0, c: 0 }); }
+    list.forEach(function (o) { var t = D(o.created_at).getTime(); for (var j = 0; j < b.length; j++) if (t > b[j].fr && t <= b[j].to) { b[j].v += o.total; b[j].c++; break; } });
+    var max = Math.max.apply(null, b.map(function (x) { return x.v; }).concat([1]));
+    var step = Math.pow(10, Math.floor(Math.log10(max))); if (max / step < 3) step /= 2;
+    var top = Math.ceil(max / step) * step || 100;
+    var W = 720, H = 220, L = 50, B = 24, T = 8, cw = (W - L) / b.length, ch = H - B - T, g = '', lines = 4;
+    for (var k = 0; k <= lines; k++) { var y = T + ch - ch * k / lines; g += '<line class="gl" x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '"/><text class="yl" x="' + (L - 8) + '" y="' + (y + 4) + '" text-anchor="end">' + money0(top * k / lines) + '</text>'; }
+    var lab = function (x) { var d = new Date(x.to); return bucket === 30 ? d.toLocaleDateString('en-US', { month: 'short' }) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+    var every = Math.ceil(b.length / 7);
+    var bars = b.map(function (x, i) {
+      var h = x.v / top * ch, bx = L + i * cw + cw * 0.18, bw = cw * 0.64, hh = Math.max(h, x.v ? 2 : 1);
+      var head = bucket === 1 ? new Date(x.to).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : bucket === 7 ? 'Week ending ' + lab(x) : new Date(x.to).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      return '<g data-tip="' + esc(head + ' · ' + money(x.v) + ' · ' + x.c + ' order' + (x.c === 1 ? '' : 's')) + '" data-x="' + ((bx + bw / 2) / W) + '" data-y="' + ((T + ch - hh) / H) + '"><rect class="hit" x="' + (L + i * cw) + '" y="' + T + '" width="' + cw + '" height="' + ch + '"/>' +
+        '<rect class="bar' + (x.v ? ' has' : '') + '" x="' + bx + '" y="' + (T + ch - hh) + '" width="' + bw + '" height="' + hh + '" rx="2"/></g>' +
+        ((b.length - 1 - i) % every === 0 ? '<text class="xl" x="' + (i === b.length - 1 ? W : L + i * cw + cw / 2) + '" y="' + (H - 6) + '" text-anchor="' + (i === b.length - 1 ? 'end' : 'middle') + '">' + lab(x) + '</text>' : '');
+    }).join('');
+    return '<div class="chart-wrap"><svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Order value over time">' + g + bars + '</svg><div class="tip" id="tip"></div></div>';
+  }
+  function bindChart() {
+    var tip = $('#tip'), svg = $('.chart'); if (!svg) return;
+    $$('g[data-tip]', svg).forEach(function (g) {
+      g.addEventListener('mouseenter', function () { var r = svg.getBoundingClientRect(), p = svg.parentElement.getBoundingClientRect(); tip.textContent = g.getAttribute('data-tip'); var half = tip.offsetWidth / 2 + 4; tip.style.left = Math.min(Math.max(r.left - p.left + r.width * g.getAttribute('data-x'), half), p.width - half) + 'px'; tip.style.top = (r.top - p.top + r.height * g.getAttribute('data-y')) + 'px'; tip.classList.add('on'); });
+      g.addEventListener('mouseleave', function () { tip.classList.remove('on'); });
+    });
+  }
 
-  // ---------- orders ----------
-  function orderTable(list, compact) {
-    return '<div class="table-wrap"><table class="t' + (compact ? ' compact' : '') + '"><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th class="c-items">Items</th><th class="num">Total</th><th>Status</th></tr></thead><tbody>' +
+  /* ================= orders list ================= */
+  function orderTable(list, selectable, compact) {
+    return '<div class="tw"><table class="t' + (compact ? ' compact-sm' : '') + '"><thead><tr>' + (selectable ? '<th class="chk"><input type="checkbox" id="chk-all" aria-label="Select all on this page"></th>' : '') +
+      '<th>Order</th><th>Date</th><th>Customer</th>' + (compact ? '' : '<th class="hide-sm">Items</th><th>Payment</th>') + '<th>Status</th><th class="r">Total</th></tr></thead><tbody>' +
       list.map(function (o) {
-        var n = (o.items || []).reduce(function (s, i) { return s + i.qty; }, 0);
-        return '<tr data-order="' + esc(o.id) + '" class="' + (o.status === 'new' ? 'unread' : '') + '"><td class="strong">' + esc(o.order_no) + '</td><td class="nowrap">' + fmtDate(o.created_at) + '<span class="sub">' + ago(o.created_at) + '</span></td>' +
-          '<td>' + esc(o.first_name + ' ' + o.last_name) + '<span class="sub">' + esc(o.email) + '</span></td>' +
-          '<td class="c-items"><div class="thumbs">' + (o.items || []).slice(0, 3).map(function (i) { return i.photo ? '<img src="' + esc(i.photo) + '" alt="">' : ''; }).join('') + '</div><span class="sub">' + n + ' item' + (n === 1 ? '' : 's') + '</span></td>' +
-          '<td class="num strong">' + money(o.total) + (o.shipping == null ? '<span class="sub">+ shipping</span>' : '') + '</td><td>' + badge(o.status) + '</td></tr>';
+        var n = itemCount(o);
+        return '<tr class="link' + (selectable && UI.sel[o.id] ? ' sel' : '') + '" data-href="#orders/' + o.id + '">' + (selectable ? '<td class="chk"><input type="checkbox" data-sel="' + o.id + '"' + (UI.sel[o.id] ? ' checked' : '') + ' aria-label="Select ' + esc(o.order_no) + '"></td>' : '') +
+          '<td class="strong nowrap">' + (o.status === 'new' ? '<span class="new-dot" title="New"></span>' : '') + esc(o.order_no) + '</td>' +
+          '<td class="nowrap">' + fmtDate(o.created_at) + '<span class="sub">' + ago(o.created_at) + '</span></td>' +
+          '<td>' + esc(custName(o)) + '<span class="sub">' + esc(o.city + (o.country && o.country !== 'United States' ? ', ' + o.country : '')) + '</span></td>' +
+          (compact ? '' : '<td class="hide-sm">' + n + ' item' + (n === 1 ? '' : 's') + ((o.items || []).some(function (i) { return i.engraving; }) ? '<span class="sub">Engraved</span>' : '') + '</td><td>' + payBadge(o) + '</td>') +
+          '<td>' + badge(o.status) + '</td><td class="r strong num nowrap">' + money(o.total) + (o.shipping == null ? '<span class="sub">+ shipping</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div>';
   }
-  function bindOrderRows() { $$('[data-order]').forEach(function (r) { r.addEventListener('click', function () { openOrder(r.getAttribute('data-order')); }); }); }
+  function bindRows() {
+    $$('tr[data-href]').forEach(function (r) { r.addEventListener('click', function (e) { if (e.target.closest('input,a,button')) return; location.hash = r.getAttribute('data-href').slice(1); }); });
+  }
+  var OTABS = [['all', 'All'], ['new', 'New'], ['quote', 'Needs shipping quote'], ['awaiting_payment', 'Awaiting payment'], ['toship', 'To make & ship'], ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['closed', 'Cancelled / refunded']];
+  var OTEST = {
+    all: function () { return true; }, new: function (o) { return o.status === 'new'; }, awaiting_payment: function (o) { return o.status === 'awaiting_payment'; },
+    quote: function (o) { return o.shipping == null && DEAD.indexOf(o.status) === -1 && PAID.indexOf(o.status) === -1; },
+    toship: function (o) { return o.status === 'paid' || o.status === 'in_production'; }, shipped: function (o) { return o.status === 'shipped'; },
+    delivered: function (o) { return o.status === 'delivered'; }, closed: function (o) { return DEAD.indexOf(o.status) !== -1; }
+  };
   function vOrders() {
-    var q = state.q.toLowerCase(), f = state.filter;
-    var counts = { all: state.orders.length }; state.orders.forEach(function (o) { counts[o.status] = (counts[o.status] || 0) + 1; });
-    var list = state.orders.filter(function (o) {
-      return (f === 'all' || o.status === f) && (!q || [o.order_no, o.email, o.first_name, o.last_name, o.city, o.country, o.company].join(' ').toLowerCase().indexOf(q) !== -1);
+    var m = (location.hash.split('?')[1] || '').match(/tab=(\w+)/);
+    if (m && OTEST[m[1]]) { UI.ordersTab = m[1]; UI.ordersPage = 1; history.replaceState(null, '', '#orders'); }
+    var q = UI.ordersQ.toLowerCase(), now = Date.now();
+    var list = S.orders.filter(OTEST[UI.ordersTab] || OTEST.all).filter(function (o) {
+      if (UI.ordersRange !== 'all' && now - D(o.created_at) > +UI.ordersRange * DAY) return false;
+      return !q || [o.order_no, o.email, custName(o), o.company, o.city, o.country, o.tracking, (o.items || []).map(function (i) { return i.name + ' ' + i.engraving; }).join(' ')].join(' ').toLowerCase().indexOf(q) !== -1;
     });
-    $('#view').innerHTML = '<div class="toolbar"><input class="search" id="q" placeholder="Search order #, name, email, city…" value="' + esc(state.q) + '"><span class="spacer"></span><button type="button" class="btn" id="exp">Export CSV</button></div>' +
-      '<div class="toolbar chips">' + [['all', 'All']].concat(ORDER_STATUS).filter(function (s) { return s[0] === 'all' || counts[s[0]]; }).map(function (s) { return '<button type="button" class="chip' + (f === s[0] ? ' on' : '') + '" data-f="' + s[0] + '">' + s[1] + '<em>' + (counts[s[0]] || 0) + '</em></button>'; }).join('') + '</div>' +
-      (list.length ? orderTable(list) : (state.orders.length ? '<div class="card empty"><b>No matching orders</b>Try a different search or filter.</div>' : '<div class="card">' + emptyOrders() + '</div>'));
-    bindOrderRows(); bindSearch(vOrders);
-    $('#exp').addEventListener('click', function () {
-      csv(list, [['order_no', 'Order'], [function (o) { return new Date(o.created_at).toISOString(); }, 'Date'], ['status', 'Status'], ['first_name', 'First name'], ['last_name', 'Last name'], ['email', 'Email'], ['phone', 'Phone'], ['company', 'Company'],
-        ['address1', 'Address 1'], ['address2', 'Address 2'], ['city', 'City'], ['state', 'State'], ['zip', 'ZIP'], ['country', 'Country'],
-        [function (o) { return (o.items || []).map(function (i) { return i.qty + ' x ' + i.name + ' (' + i.color + ')' + (i.engraving ? ' [' + i.engraving + ']' : ''); }).join('; '); }, 'Items'],
-        ['subtotal', 'Subtotal'], ['shipping', 'Shipping'], ['total', 'Total'], ['tracking', 'Tracking'], ['notes', 'Customer notes'], ['admin_notes', 'Admin notes']], 'orders');
-    });
-  }
-  function bindSearch(fn) {
-    var q = $('#q'); if (q) { q.addEventListener('input', function () { state.q = q.value; var pos = q.selectionStart; fn(); var n = $('#q'); n.focus(); n.setSelectionRange(pos, pos); }); }
-    $$('[data-f]').forEach(function (b) { b.addEventListener('click', function () { state.filter = b.getAttribute('data-f'); fn(); }); });
+    var sorts = { new: function (a, b) { return a.created_at < b.created_at ? 1 : -1; }, old: function (a, b) { return a.created_at > b.created_at ? 1 : -1; }, hi: function (a, b) { return b.total - a.total; }, lo: function (a, b) { return a.total - b.total; } };
+    list.sort(sorts[UI.ordersSort]);
+    var per = 25, pages = Math.max(1, Math.ceil(list.length / per)); UI.ordersPage = Math.min(UI.ordersPage, pages);
+    var page = list.slice((UI.ordersPage - 1) * per, UI.ordersPage * per);
+    var selIds = Object.keys(UI.sel).filter(function (k) { return UI.sel[k]; });
+    view(ph('Orders', S.orders.length + ' order' + (S.orders.length === 1 ? '' : 's') + ' in total', '<button class="btn" id="exp">' + icon('down') + 'Export CSV</button>') +
+      '<div class="card"><div class="tabs">' + OTABS.map(function (t) { var c = S.orders.filter(OTEST[t[0]]).length; return '<button type="button" data-tab="' + t[0] + '" class="' + (UI.ordersTab === t[0] ? 'on' : '') + '">' + t[1] + (t[0] === 'all' || c ? '<em>' + c + '</em>' : '') + '</button>'; }).join('') + '</div>' +
+      '<div class="toolbar"><div class="search">' + icon('search') + '<input class="input" id="q" type="search" placeholder="Search order #, name, email, city, engraving…" value="' + esc(UI.ordersQ) + '" aria-label="Search orders"></div>' +
+        '<select class="input" id="o-range" style="width:auto" aria-label="Date range"><option value="all">Any date</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option></select>' +
+        '<select class="input" id="o-sort" style="width:auto" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="hi">Highest total</option><option value="lo">Lowest total</option></select></div>' +
+      (selIds.length ? '<div class="bulk">' + selIds.length + ' selected<select class="input" id="bulk-status" aria-label="New status"><option value="">Change status to…</option>' + ORDER_STATUS.map(function (s) { return '<option value="' + s[0] + '">' + s[1] + '</option>'; }).join('') + '</select><button class="btn sm" id="bulk-apply">Apply</button><button class="btn sm" id="bulk-exp">Export selected</button><button class="btn sm ghost" id="bulk-clear">Clear selection</button></div>' : '') +
+      (page.length ? orderTable(page, true) : (S.orders.length ? emptyState('search', 'No orders match', 'Try another search, tab or date range.') : emptyState('orders', 'No orders yet', 'When a customer checks out on the website, the order appears here and you get an email.'))) +
+      (list.length > per ? '<div class="pager"><span>' + ((UI.ordersPage - 1) * per + 1) + '–' + Math.min(UI.ordersPage * per, list.length) + ' of ' + list.length + '</span><span class="btns"><button class="btn sm" id="pg-prev"' + (UI.ordersPage === 1 ? ' disabled' : '') + '>' + icon('left', 14) + 'Previous</button><button class="btn sm" id="pg-next"' + (UI.ordersPage === pages ? ' disabled' : '') + '>Next' + icon('right', 14) + '</button></span></div>' : '') +
+      '</div>');
+    $('#o-range').value = UI.ordersRange; $('#o-sort').value = UI.ordersSort;
+    $$('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { UI.ordersTab = b.getAttribute('data-tab'); UI.ordersPage = 1; vOrders(); }); });
+    liveSearch('#q', 'ordersQ', function () { UI.ordersPage = 1; vOrders(); });
+    $('#o-range').addEventListener('change', function () { UI.ordersRange = this.value; UI.ordersPage = 1; vOrders(); });
+    $('#o-sort').addEventListener('change', function () { UI.ordersSort = this.value; vOrders(); });
+    if ($('#pg-prev')) { $('#pg-prev').addEventListener('click', function () { UI.ordersPage--; vOrders(); }); $('#pg-next').addEventListener('click', function () { UI.ordersPage++; vOrders(); }); }
+    $$('[data-sel]').forEach(function (c) { c.addEventListener('change', function () { UI.sel[c.getAttribute('data-sel')] = c.checked; vOrders(); }); });
+    var all = $('#chk-all'); if (all) { all.checked = page.length > 0 && page.every(function (o) { return UI.sel[o.id]; }); all.addEventListener('change', function () { page.forEach(function (o) { UI.sel[o.id] = all.checked; }); vOrders(); }); }
+    $('#exp').addEventListener('click', function () { csv(list, ORDER_COLS, 'orders'); });
+    if ($('#bulk-apply')) {
+      $('#bulk-apply').addEventListener('click', function () {
+        var st = $('#bulk-status').value; if (!st) { toast('Choose a status first', true); return; }
+        busy(this, api('admin/order/bulk', { ids: selIds.map(Number), status: st })).then(function (r) { toast(r.updated + ' order' + (r.updated === 1 ? '' : 's') + ' updated'); UI.sel = {}; return load(); }, function (e) { toast(e.message, true); });
+      });
+      $('#bulk-exp').addEventListener('click', function () { csv(S.orders.filter(function (o) { return UI.sel[o.id]; }), ORDER_COLS, 'orders-selected'); });
+      $('#bulk-clear').addEventListener('click', function () { UI.sel = {}; vOrders(); });
+    }
+    bindRows();
   }
 
-  // ---------- drawer ----------
-  function openDrawer(title, html) {
-    $('#dr-title').textContent = title; $('#dr-body').innerHTML = html;
-    $('#drawer').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false'); $('#drawer-bg').classList.remove('hidden'); $('#dr-close').focus();
-  }
-  function closeDrawer() { $('#drawer').classList.remove('open'); $('#drawer').setAttribute('aria-hidden', 'true'); $('#drawer-bg').classList.add('hidden'); }
-  $('#dr-close').addEventListener('click', closeDrawer); $('#drawer-bg').addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+  /* ================= order detail ================= */
+  function vOrder(id) {
+    var o = S.orders.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!o) { view(ph('Order not found', 'It may have been deleted.', '', ['#orders', 'Orders'])); return; }
+    var idx = S.orders.indexOf(o), olderO = S.orders[idx + 1], newerO = S.orders[idx - 1];
+    var c = findCustomer(o.email) || { orders: [o], spent: o.total };
+    var addr = addrLines(o);
+    var events = (S.byOrder[o.id] || []).slice().reverse();
+    var stepI = STEPS.map(function (s) { return s[0]; }).indexOf(o.status);
+    var dead = DEAD.indexOf(o.status) !== -1;
+    var stepper = dead ? '<div class="card-b"><span class="muted">This order was ' + lbl(ORDER_STATUS, o.status).toLowerCase() + '. Change the status under Fulfillment to reopen it.</span></div>' :
+      '<div class="stepper">' + STEPS.map(function (s, i) { return '<div class="st ' + (i < stepI ? 'done' : i === stepI ? 'cur' : '') + '"><i></i><span>' + s[1] + '</span></div>'; }).join('') + '</div>';
+    var nextAction = { new: ['awaiting_payment', 'Confirm & request payment'], awaiting_payment: ['paid', 'Mark as paid'], paid: ['in_production', 'Start production'], in_production: ['shipped', 'Mark as shipped'], shipped: ['delivered', 'Mark as delivered'] }[o.status];
 
-  function mailto(to, subject, body) { return 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body); }
-  function openOrder(id) {
-    var o = state.orders.filter(function (x) { return x.id === id; })[0]; if (!o) return;
-    var addr = [o.first_name + ' ' + o.last_name, o.company, o.address1, o.address2, [o.city, o.state, o.zip].filter(Boolean).join(', '), o.country].filter(Boolean);
-    var itemsTxt = (o.items || []).map(function (i) { return '- ' + i.qty + ' x ' + i.name + ' (' + i.color + ')' + (i.engraving ? ', engraving "' + i.engraving + '"' : '') + ' — ' + money(i.qty * i.price); }).join('\n');
-    var payMail = mailto(o.email, 'Your order ' + o.order_no + ' — payment link', 'Hi ' + o.first_name + ',\n\nThank you for your order ' + o.order_no + '.\n\n' + itemsTxt + '\n\nSubtotal: ' + money(o.subtotal) + '\nShipping: ' + (o.shipping == null ? '[ADD SHIPPING]' : o.shipping == 0 ? 'Free' : money(o.shipping)) + '\nTotal: ' + (o.shipping == null ? '[ADD TOTAL]' : money(o.total)) + '\n\n' + ((o.items || []).some(function (i) { return i.engraving; }) ? 'Your engraving proof is attached — please reply to approve it.\n\n' : '') + 'Pay securely here: [PAYMENT LINK]\n\nWe start making your apron as soon as payment is complete.\n\nCustom Leather Apron');
-    var shipMail = mailto(o.email, 'Your order ' + o.order_no + ' has shipped', 'Hi ' + o.first_name + ',\n\nGood news — your order ' + o.order_no + ' is on its way.\n\n' + (o.carrier ? 'Carrier: ' + o.carrier + '\n' : '') + 'Tracking number: ' + (o.tracking || '[TRACKING]') + '\n\nThank you for choosing Custom Leather Apron.');
-    openDrawer('Order ' + o.order_no,
-      '<div class="dr-sec"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">' + badge(o.status) + '<span class="muted">' + fmtDate(o.created_at, true) + '</span></div></div>' +
-      '<div class="dr-sec"><h3>Items</h3>' + (o.items || []).map(function (i) { return '<div class="line-item">' + (i.photo ? '<img src="' + esc(i.photo) + '" alt="">' : '') + '<div><b>' + esc(i.name) + '</b><small>' + esc(i.color) + ' · Qty ' + i.qty + ' × ' + money(i.price) + '</small>' + (i.engraving ? '<span class="eng">Engraving: “' + esc(i.engraving) + '”</span>' : '') + '</div><b>' + money(i.qty * i.price) + '</b></div>'; }).join('') +
-        '<div class="totals"><div><span>Subtotal</span><span>' + money(o.subtotal) + '</span></div><div><span>Shipping</span><span>' + (o.shipping == null ? 'To be quoted' : o.shipping == 0 ? 'Free' : money(o.shipping)) + '</span></div><div class="grand"><span>Total</span><span>' + money(o.total) + (o.shipping == null ? ' + shipping' : '') + '</span></div></div></div>' +
-      '<div class="dr-sec"><h3>Customer</h3><dl class="kv"><dt>Name</dt><dd>' + esc(o.first_name + ' ' + o.last_name) + '</dd><dt>Email</dt><dd><a href="mailto:' + esc(o.email) + '">' + esc(o.email) + '</a></dd>' + (o.phone ? '<dt>Phone</dt><dd><a href="tel:' + esc(o.phone) + '">' + esc(o.phone) + '</a></dd>' : '') + '<dt>Ship to</dt><dd>' + addr.map(esc).join('<br>') + '</dd>' + (o.notes ? '<dt>Notes</dt><dd>' + esc(o.notes) + '</dd>' : '') + '<dt>Newsletter</dt><dd>' + (o.newsletter ? 'Yes' : 'No') + '</dd></dl></div>' +
-      '<div class="dr-sec"><h3>Fulfilment</h3><div class="f2"><label class="field">Status<select id="o-status">' + ORDER_STATUS.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === o.status ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></label>' +
-        '<label class="field">Carrier<input id="o-carrier" value="' + esc(o.carrier || '') + '" placeholder="e.g. USPS, DHL"></label></div>' +
-        '<label class="field">Tracking number<input id="o-tracking" value="' + esc(o.tracking || '') + '"></label>' +
-        '<label class="field">Internal notes<textarea id="o-notes" rows="3" placeholder="Only visible to admins">' + esc(o.admin_notes || '') + '</textarea></label>' +
-        '<div class="actions"><button type="button" class="btn primary" id="o-save">Save changes</button></div></div>' +
-      '<div class="dr-sec"><h3>Actions</h3><div class="actions"><a class="btn" href="' + payMail + '">Email payment link</a><a class="btn" href="' + shipMail + '">Email shipping update</a><button type="button" class="btn" id="o-copy">Copy address</button><button type="button" class="btn" id="o-print">Print packing slip</button><button type="button" class="btn danger" id="o-del">Delete</button></div></div>');
-    $('#o-save').addEventListener('click', function () {
-      var b = this; b.disabled = true;
-      DB.admin.update('orders', o.id, { status: $('#o-status').value, carrier: $('#o-carrier').value.trim() || null, tracking: $('#o-tracking').value.trim() || null, admin_notes: $('#o-notes').value.trim() || null })
-        .then(function () { toast('Order saved'); closeDrawer(); load(); }, function (e) { toast('Save failed: ' + (e.message || e)); b.disabled = false; });
+    view('<a class="back" href="#orders">' + icon('left', 15) + 'Orders</a>' +
+      '<div class="ph"><div><div class="ph-title"><h1>' + esc(o.order_no) + '</h1>' + payBadge(o) + badge(o.status) + '</div><p>' + fmtDate(o.created_at, true) + ' · Online store</p></div>' +
+      '<div class="ph-actions">' +
+        '<button class="btn" id="o-email">' + icon('send') + 'Email customer</button>' +
+        '<div class="menu-wrap"><button class="btn" data-menu>' + icon('print') + 'Print</button><div class="menu hidden" data-pop><button type="button" id="p-inv">Invoice</button><button type="button" id="p-slip">Packing slip</button></div></div>' +
+        '<div class="menu-wrap"><button class="btn" data-menu aria-label="More actions">' + icon('dots') + '</button><div class="menu hidden" data-pop><button type="button" id="o-copy">Copy shipping address</button><button type="button" id="o-csv">Export as CSV</button><hr><button type="button" class="danger" id="o-del">Delete order</button></div></div>' +
+        '<button class="btn" id="o-older"' + (olderO ? '' : ' disabled') + ' aria-label="Previous order" title="Previous order">' + icon('left', 15) + '</button><button class="btn" id="o-newer"' + (newerO ? '' : ' disabled') + ' aria-label="Next order" title="Next order">' + icon('right', 15) + '</button>' +
+      '</div></div>' +
+      '<div class="cols"><div class="col">' +
+        '<div class="card"><div class="card-h"><h2>Progress</h2>' + (nextAction ? '<button class="btn primary sm" id="o-next">' + nextAction[1] + '</button>' : '') + '</div>' + stepper + '</div>' +
+        '<div class="card"><div class="card-h"><h2>Items</h2><span class="muted">' + itemCount(o) + ' item' + (itemCount(o) === 1 ? '' : 's') + '</span></div>' +
+          (o.items || []).map(function (i) {
+            return '<div class="line-item">' + (i.photo ? '<img class="thumb lg" src="' + esc(i.photo) + '" alt="">' : '<span class="thumb lg"></span>') + '<div class="li-main"><b>' + esc(i.name) + '</b><small>' + esc(i.color || '') + (i.id && i.id.indexOf('ai-') === 0 ? ' · Designed on site' : '') + '</small>' + (i.engraving ? '<div class="eng">Engraving: “' + esc(i.engraving) + '”</div>' : '') + '</div>' +
+              '<div class="li-price"><b class="num">' + money(i.price * i.qty) + '</b><small>' + i.qty + ' × ' + money(i.price) + '</small></div></div>';
+          }).join('') +
+          '<div class="totals"><div><span class="muted">Subtotal</span><span class="num">' + money(o.subtotal) + '</span></div>' +
+          '<div><span class="muted">Shipping</span><span id="ship-cell">' + (o.shipping == null ? '<span class="badge s-awaiting_payment plain">To be quoted</span> ' : '<span class="num">' + (o.shipping === 0 ? 'Free' : money(o.shipping)) + '</span> ') + '<button class="link-btn" id="ship-edit">Edit</button></span></div>' +
+          '<div class="grand"><span>Total</span><span class="num">' + money(o.total) + (o.shipping == null ? ' + shipping' : '') + '</span></div></div></div>' +
+        '<div class="card"><div class="card-h"><h2>Fulfillment</h2></div><div class="card-b stack">' +
+          '<div class="grid2"><label class="field">Status<select id="f-status">' + ORDER_STATUS.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === o.status ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></label>' +
+          '<label class="field">Carrier<input id="f-carrier" list="carriers" value="' + esc(o.carrier || '') + '" placeholder="USPS, UPS, FedEx, DHL…"><datalist id="carriers"><option>USPS</option><option>UPS</option><option>FedEx</option><option>DHL</option></datalist></label></div>' +
+          '<label class="field">Tracking number<input id="f-tracking" value="' + esc(o.tracking || '') + '"></label>' +
+          (o.paid_at || o.shipped_at ? '<p class="muted" style="margin:0;font-size:13px">' + (o.paid_at ? 'Paid ' + fmtDate(o.paid_at) : '') + (o.paid_at && o.shipped_at ? ' · ' : '') + (o.shipped_at ? 'Shipped ' + fmtDate(o.shipped_at) : '') + '</p>' : '') +
+        '</div><div class="card-f"><button class="btn primary" id="f-save">Save</button></div></div>' +
+        '<div class="card"><div class="card-h"><h2>Timeline</h2></div>' +
+          '<div class="note-form"><input class="input" id="note-in" placeholder="Add a note for your team…" maxlength="2000" aria-label="Note"><button class="btn" id="note-add">Add note</button></div>' +
+          (events.length ? '<ul class="feed">' + events.map(function (e) { return '<li class="k-' + esc(e.type) + '">' + esc(e.message) + (e.actor ? ' <span class="muted">· ' + esc(e.actor) + '</span>' : '') + '<div class="when">' + fmtDate(e.created_at, true) + '</div></li>'; }).join('') + '</ul>' : '<div class="card-b muted">No activity yet.</div>') +
+        '</div>' +
+      '</div><div class="col">' +
+        '<div class="card"><div class="card-h"><h2>Customer</h2><a href="#customers/' + encodeURIComponent(o.email) + '" class="link-btn">View profile</a></div><div class="card-b stack">' +
+          '<div><b>' + esc(custName(o)) + '</b>' + (o.company ? '<div class="muted">' + esc(o.company) + '</div>' : '') + '<div class="muted" style="font-size:13px">' + c.orders.length + ' order' + (c.orders.length === 1 ? '' : 's') + ' · ' + money(c.spent) + ' spent</div></div>' +
+          '<dl class="kv"><dt>Email</dt><dd><a href="mailto:' + esc(o.email) + '">' + esc(o.email) + '</a></dd>' + (o.phone ? '<dt>Phone</dt><dd><a href="tel:' + esc(o.phone) + '">' + esc(o.phone) + '</a></dd>' : '') + '<dt>Newsletter</dt><dd>' + (o.newsletter ? 'Subscribed' : 'No') + '</dd></dl></div></div>' +
+        '<div class="card"><div class="card-h"><h2>Shipping address</h2><button class="link-btn" id="o-copy2">Copy</button></div><div class="card-b addr">' + addr.map(esc).join('<br>') + '</div></div>' +
+        (o.notes ? '<div class="card"><div class="card-h"><h2>Customer note</h2></div><div class="card-b"><div class="note-box">' + esc(o.notes) + '</div></div></div>' : '') +
+        '<div class="card"><div class="card-h"><h2>Internal notes</h2><span class="muted">Only your team sees this</span></div><div class="card-b"><textarea class="input" id="f-notes" rows="4" placeholder="Proof sent, payment link, special requests…" aria-label="Internal notes">' + esc(o.admin_notes || '') + '</textarea></div><div class="card-f"><button class="btn" id="n-save">Save notes</button></div></div>' +
+      '</div></div>');
+
+    function save(patch, msg) { return api('admin/order/update', Object.assign({ id: o.id }, patch)).then(function () { toast(msg || 'Saved'); return load(true); }).then(function () { vOrder(o.id); }, function (e) { toast(e.message, true); throw e; }); }
+    if (olderO) $('#o-older').addEventListener('click', function () { location.hash = 'orders/' + olderO.id; });
+    if (newerO) $('#o-newer').addEventListener('click', function () { location.hash = 'orders/' + newerO.id; });
+    if ($('#o-next')) $('#o-next').addEventListener('click', function () {
+      var ns = nextAction[0];
+      if (ns === 'awaiting_payment' && o.shipping == null) { toast('Set the shipping cost first, then request payment.', true); $('#ship-edit').click(); return; }
+      if (ns === 'shipped' && !$('#f-tracking').value.trim()) { toast('Add the carrier and tracking number first.', true); $('#f-tracking').focus(); return; }
+      busy(this, save({ status: ns, carrier: $('#f-carrier').value, tracking: $('#f-tracking').value }, 'Marked as ' + lbl(ORDER_STATUS, ns).toLowerCase())).then(function () {
+        var fresh = S.orders.filter(function (x) { return x.id === o.id; })[0];
+        if (ns === 'awaiting_payment') composeEmail(fresh, 'payment');
+        if (ns === 'in_production') composeEmail(fresh, 'production');
+        if (ns === 'shipped') composeEmail(fresh, 'shipped');
+      }, function () { /* toast already shown */ });
     });
-    $('#o-copy').addEventListener('click', function () { navigator.clipboard.writeText(addr.join('\n')).then(function () { toast('Address copied'); }); });
-    $('#o-print').addEventListener('click', function () { printSlip(o, addr); });
+    $('#f-save').addEventListener('click', function () { busy(this, save({ status: $('#f-status').value, carrier: $('#f-carrier').value, tracking: $('#f-tracking').value }, 'Fulfillment saved')).catch(function () { /* shown */ }); });
+    $('#n-save').addEventListener('click', function () { busy(this, save({ admin_notes: $('#f-notes').value }, 'Notes saved')).catch(function () { /* shown */ }); });
+    $('#note-add').addEventListener('click', function () {
+      var t = $('#note-in').value.trim(); if (!t) { $('#note-in').focus(); return; }
+      busy(this, api('admin/order/note', { id: o.id, text: t })).then(function () { return load(true); }).then(function () { vOrder(o.id); toast('Note added'); }, function (e) { toast(e.message, true); });
+    });
+    $('#note-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#note-add').click(); });
+    $('#ship-edit').addEventListener('click', function () {
+      $('#ship-cell').innerHTML = '<span class="inline-edit"><input class="input" id="ship-in" type="number" min="0" step="0.01" value="' + (o.shipping == null ? '' : o.shipping) + '" placeholder="0.00" aria-label="Shipping cost"><button class="btn sm primary" id="ship-ok">Save</button><button class="btn sm ghost" id="ship-x">Cancel</button></span>';
+      $('#ship-in').focus();
+      $('#ship-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#ship-ok').click(); });
+      $('#ship-ok').addEventListener('click', function () { var v = $('#ship-in').value; busy(this, save({ shipping: v === '' ? null : +v }, 'Shipping updated')).catch(function () { /* shown */ }); });
+      $('#ship-x').addEventListener('click', function () { vOrder(o.id); });
+    });
+    var copy = function () { navigator.clipboard.writeText(addr.join('\n')).then(function () { toast('Address copied'); }, function () { toast('Copy not allowed by the browser', true); }); };
+    $('#o-copy').addEventListener('click', copy); $('#o-copy2').addEventListener('click', copy);
+    $('#o-csv').addEventListener('click', function () { csv([o], ORDER_COLS, o.order_no); });
+    $('#o-email').addEventListener('click', function () { composeEmail(o, o.status === 'new' || o.status === 'awaiting_payment' ? 'payment' : o.status === 'shipped' ? 'shipped' : o.status === 'in_production' || o.status === 'paid' ? 'production' : 'custom'); });
+    $('#p-inv').addEventListener('click', function () { printDoc(o, 'invoice'); });
+    $('#p-slip').addEventListener('click', function () { printDoc(o, 'slip'); });
     $('#o-del').addEventListener('click', function () {
-      var b = this; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Click again to delete permanently'; return; }
-      DB.admin.remove('orders', o.id).then(function () { toast('Order deleted'); closeDrawer(); load(); });
+      confirmBox('Delete order ' + o.order_no + '?', 'This permanently removes the order and its timeline, and it can’t be undone. To keep a record, set the status to Cancelled instead.', 'Delete order',
+        function () { return api('admin/order/delete', { id: o.id }).then(function () { toast('Order deleted'); return load(true); }).then(function () { location.hash = 'orders'; }); });
     });
   }
-  function printSlip(o, addr) {
-    var old = $('#slip'); if (old) old.remove();
-    var d = document.createElement('div'); d.id = 'slip'; d.style.cssText = 'padding:32px;font-family:Inter,sans-serif;color:#000';
-    d.innerHTML = '<img src="assets/img/logo-dark.png" style="height:60px"><h1 style="font-family:Georgia,serif">Packing slip — ' + esc(o.order_no) + '</h1><p>Date: ' + fmtDate(o.created_at) + '</p>' +
-      '<h3>Ship to</h3><p>' + addr.map(esc).join('<br>') + '</p><table style="width:100%;border-collapse:collapse;margin-top:16px"><tr><th style="text-align:left;border-bottom:2px solid #000;padding:6px">Item</th><th style="text-align:left;border-bottom:2px solid #000;padding:6px">Colour</th><th style="text-align:left;border-bottom:2px solid #000;padding:6px">Engraving</th><th style="border-bottom:2px solid #000;padding:6px">Qty</th></tr>' +
-      (o.items || []).map(function (i) { return '<tr><td style="padding:6px;border-bottom:1px solid #ccc">' + esc(i.name) + '</td><td style="padding:6px;border-bottom:1px solid #ccc">' + esc(i.color) + '</td><td style="padding:6px;border-bottom:1px solid #ccc">' + esc(i.engraving || '—') + '</td><td style="padding:6px;border-bottom:1px solid #ccc;text-align:center">' + i.qty + '</td></tr>'; }).join('') + '</table>' +
-      (o.notes ? '<p><b>Customer notes:</b> ' + esc(o.notes) + '</p>' : '') + '<p style="margin-top:32px">Thank you for your order! Questions: sales@customleatherapron.com</p>';
-    document.body.appendChild(d); window.print(); setTimeout(function () { d.remove(); }, 500);
+
+  /* ================= email composer ================= */
+  function itemsText(o) { return (o.items || []).map(function (i) { return '- ' + i.qty + ' x ' + i.name + (i.color ? ' (' + i.color + ')' : '') + (i.engraving ? ', engraving "' + i.engraving + '"' : '') + ' — ' + money(i.price * i.qty); }).join('\n'); }
+  function templates(o) {
+    var store = S.settings.store_name || 'Custom Leather Apron', first = o.first_name;
+    var ship = o.shipping == null ? '[SHIPPING COST]' : o.shipping === 0 ? 'Free' : money(o.shipping);
+    var total = o.shipping == null ? '[TOTAL]' : money(o.total);
+    var engr = (o.items || []).some(function (i) { return i.engraving; });
+    return {
+      payment: ['Payment link', 'Your order ' + o.order_no + ' — payment link', 'Hi ' + first + ',\n\nThanks for your order ' + o.order_no + '. Here are the details:\n\n' + itemsText(o) + '\n\nSubtotal: ' + money(o.subtotal) + '\nShipping: ' + ship + '\nTotal: ' + total + '\n\n' +
+        (engr ? 'Your engraving proof is attached. Please reply to approve it, or tell us what to change.\n\n' : '') + 'You can pay securely here: [PAYMENT LINK]\n\nWe start making your apron as soon as payment is complete.\n\nThank you,\n' + store],
+      production: ['In production', 'Your apron is being made — order ' + o.order_no, 'Hi ' + first + ',\n\nWe’ve received your payment for order ' + o.order_no + ' and your apron is now being made.\n\nWe’ll email you the tracking number as soon as it ships.\n\nThank you,\n' + store],
+      shipped: ['Shipped', 'Your order ' + o.order_no + ' has shipped', 'Hi ' + first + ',\n\nYour order ' + o.order_no + ' is on its way.\n\n' + (o.carrier ? 'Carrier: ' + o.carrier + '\n' : '') + 'Tracking number: ' + (o.tracking || '[TRACKING NUMBER]') + '\n\nThanks for choosing ' + store + '.\n\n' + store],
+      custom: ['Blank', 'About your order ' + o.order_no, 'Hi ' + first + ',\n\n\n\nThank you,\n' + store]
+    };
+  }
+  function composeEmail(o, which, opts) {
+    opts = opts || {};
+    var T = o ? templates(o) : null;
+    if (T && !T[which]) which = 'custom';
+    var to = opts.to || o.email;
+    modal({ title: opts.title || 'Email ' + (o ? custName(o) : to), wide: true,
+      body: (T ? '<div class="tpl" role="group" aria-label="Template">' + Object.keys(T).map(function (k) { return '<button type="button" data-t="' + k + '" class="' + (k === which ? 'on' : '') + '">' + T[k][0] + '</button>'; }).join('') + '</div>' : '') +
+        '<label class="field">To<input id="e-to" type="email" value="' + esc(to) + '"></label>' +
+        '<label class="field">Subject<input id="e-sub" value="' + esc(T ? T[which][1] : opts.subject || '') + '"></label>' +
+        '<label class="field">Message<textarea id="e-body" rows="14">' + esc(T ? T[which][2] : opts.body || '') + '</textarea><small>Sent from ' + esc(S.settings.from_email || '') + ' · replies go to ' + esc(S.settings.reply_to || '') + '. Replace anything in [BRACKETS] before sending.</small></label>',
+      foot: '<button type="button" class="btn ghost left" id="e-app">' + icon('ext', 15) + 'Open in my email app</button><button class="btn" data-close>Cancel</button><button class="btn primary" id="e-send">' + icon('send', 15) + 'Send email</button>',
+      onOpen: function (m, close) {
+        $$('[data-t]', m).forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-t'); $$('[data-t]', m).forEach(function (x) { x.classList.toggle('on', x === b); }); $('#e-sub').value = T[k][1]; $('#e-body').value = T[k][2]; }); });
+        $('#e-app', m).addEventListener('click', function () { location.href = 'mailto:' + encodeURIComponent($('#e-to').value) + '?subject=' + encodeURIComponent($('#e-sub').value) + '&body=' + encodeURIComponent($('#e-body').value); });
+        $('#e-send', m).addEventListener('click', function () {
+          var body = $('#e-body').value;
+          if (/\[(PAYMENT LINK|TRACKING NUMBER|SHIPPING COST|TOTAL)\]/.test(body + $('#e-sub').value)) { toast('Replace the [PLACEHOLDERS] in the email first.', true); return; }
+          busy(this, api('admin/email', { to: $('#e-to').value.trim(), subject: $('#e-sub').value.trim(), body: body, order_id: o ? o.id : null, message_id: opts.message_id || null }))
+            .then(function () { close(); toast('Email sent'); return load(true); }).then(function () { if (opts.after) opts.after(); else if (o) vOrder(o.id); }, function (e) { toast(e.message, true); });
+        });
+      } });
   }
 
-  // ---------- messages ----------
-  function vMessages() {
-    var q = state.q.toLowerCase(), f = state.filter;
-    var counts = { all: state.messages.length }; state.messages.forEach(function (m) { counts[m.status] = (counts[m.status] || 0) + 1; });
-    var list = state.messages.filter(function (m) { return (f === 'all' || m.status === f) && (!q || [m.name, m.email, m.topic, m.message, m.business].join(' ').toLowerCase().indexOf(q) !== -1); });
-    $('#view').innerHTML = '<div class="toolbar"><input class="search" id="q" placeholder="Search name, email, message…" value="' + esc(state.q) + '"></div>' +
-      '<div class="toolbar chips">' + [['all', 'All']].concat(MSG_STATUS).map(function (s) { return '<button type="button" class="chip' + (f === s[0] ? ' on' : '') + '" data-f="' + s[0] + '">' + s[1] + '<em>' + (counts[s[0]] || 0) + '</em></button>'; }).join('') + '</div>' +
-      (list.length ? '<div class="table-wrap"><table class="t"><thead><tr><th>From</th><th>Topic</th><th>Message</th><th>Received</th><th>Status</th></tr></thead><tbody>' + list.map(function (m) {
-        return '<tr data-msg="' + esc(m.id) + '" class="' + (m.status === 'new' ? 'unread' : '') + '"><td class="strong">' + esc(m.name) + '<span class="sub">' + esc(m.email) + '</span></td><td>' + esc(m.topic || '—') + (m.business ? '<span class="sub">' + esc(m.business) + (m.quantity ? ' · ' + esc(m.quantity) : '') + '</span>' : '') + '</td><td style="max-width:360px">' + esc((m.message || '').slice(0, 110)) + ((m.message || '').length > 110 ? '…' : '') + '</td><td>' + ago(m.created_at) + '</td><td>' + badge(m.status, MSG_STATUS) + '</td></tr>';
-      }).join('') + '</tbody></table></div>' : '<div class="card empty"><b>No messages</b>Messages from the contact form will appear here.</div>');
-    bindSearch(vMessages);
-    $$('[data-msg]').forEach(function (r) { r.addEventListener('click', function () { openMsg(r.getAttribute('data-msg')); }); });
-  }
-  function openMsg(id) {
-    var m = state.messages.filter(function (x) { return x.id === id; })[0]; if (!m) return;
-    var reply = mailto(m.email, 'Re: ' + (m.topic || 'Your message'), 'Hi ' + m.name.split(' ')[0] + ',\n\nThanks for getting in touch.\n\n\n\n— Custom Leather Apron\n\n> ' + (m.message || '').split('\n').join('\n> '));
-    openDrawer(m.name,
-      '<div class="dr-sec"><div style="display:flex;align-items:center;gap:10px">' + badge(m.status, MSG_STATUS) + '<span class="muted">' + fmtDate(m.created_at, true) + '</span></div></div>' +
-      '<div class="dr-sec"><dl class="kv"><dt>Email</dt><dd><a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a></dd>' + (m.phone ? '<dt>Phone</dt><dd>' + esc(m.phone) + '</dd>' : '') + '<dt>Topic</dt><dd>' + esc(m.topic || '—') + '</dd>' +
-        (m.business ? '<dt>Business</dt><dd>' + esc(m.business) + '</dd>' : '') + (m.quantity ? '<dt>Quantity</dt><dd>' + esc(m.quantity) + '</dd>' : '') + (m.order_no ? '<dt>Order #</dt><dd>' + esc(m.order_no) + '</dd>' : '') + (m.attachment_name ? '<dt>Logo file</dt><dd>' + esc(m.attachment_name) + ' <span class="muted">(customer will email it)</span></dd>' : '') + '</dl></div>' +
-      '<div class="dr-sec"><h3>Message</h3><div class="msg-body">' + esc(m.message) + '</div></div>' +
-      '<div class="dr-sec"><label class="field">Status<select id="m-status">' + MSG_STATUS.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === m.status ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></label><label class="field">Internal notes<textarea id="m-notes" rows="3">' + esc(m.admin_notes || '') + '</textarea></label>' +
-        '<div class="actions"><a class="btn primary" href="' + reply + '" id="m-reply">Reply by email</a><button type="button" class="btn" id="m-save">Save</button><button type="button" class="btn danger" id="m-del">Delete</button></div></div>');
-    $('#m-reply').addEventListener('click', function () { if (m.status === 'new') DB.admin.update('messages', m.id, { status: 'replied' }).then(load); });
-    $('#m-save').addEventListener('click', function () { DB.admin.update('messages', m.id, { status: $('#m-status').value, admin_notes: $('#m-notes').value.trim() || null }).then(function () { toast('Saved'); closeDrawer(); load(); }); });
-    $('#m-del').addEventListener('click', function () { var b = this; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Click again to delete'; return; } DB.admin.remove('messages', m.id).then(function () { toast('Deleted'); closeDrawer(); load(); }); });
+  /* ================= print ================= */
+  function printDoc(o, kind) {
+    var store = S.settings.store_name || 'Custom Leather Apron', inv = kind === 'invoice', addr = addrLines(o);
+    var base = location.origin + location.pathname.replace(/[^/]*$/, '');
+    var rows = (o.items || []).map(function (i) { return '<tr><td>' + esc(i.name) + '<div class="s">' + esc(i.color || '') + (i.engraving ? ' · Engraving: “' + esc(i.engraving) + '”' : '') + '</div></td><td class="c">' + i.qty + '</td>' + (inv ? '<td class="r">' + money(i.price) + '</td><td class="r">' + money(i.price * i.qty) + '</td>' : '<td class="c">&#9744;</td>') + '</tr>'; }).join('');
+    var html = '<!doctype html><html><head><meta charset="utf-8"><title>' + (inv ? 'Invoice ' : 'Packing slip ') + esc(o.order_no) + '</title><style>' +
+      'body{font:13px/1.5 Inter,Arial,sans-serif;color:#111;margin:40px}h1{font-size:22px;margin:0 0 4px}.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:16px;margin-bottom:22px}' +
+      '.logo{height:56px}.meta{text-align:right}.cols{display:flex;gap:40px;margin-bottom:24px}.cols div{flex:1}h3{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#666;margin:0 0 6px}' +
+      'table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#666;border-bottom:1px solid #111;padding:8px 6px}td{padding:10px 6px;border-bottom:1px solid #ddd;vertical-align:top}.s{color:#666;font-size:12px}.r{text-align:right}.c{text-align:center}' +
+      '.tot{margin-left:auto;width:280px;margin-top:14px}.tot div{display:flex;justify-content:space-between;padding:4px 6px}.tot .g{font-weight:700;font-size:15px;border-top:2px solid #111;margin-top:4px;padding-top:8px}.foot{margin-top:40px;color:#666;font-size:12px;border-top:1px solid #ddd;padding-top:12px}' +
+      '@media print{body{margin:14mm}}</style></head><body>' +
+      '<div class="top"><img class="logo" src="' + base + 'assets/img/logo-dark.webp" alt="' + esc(store) + '"><div class="meta"><h1>' + (inv ? 'Invoice' : 'Packing slip') + '</h1>Order ' + esc(o.order_no) + '<br>' + fmtDate(o.created_at) + (inv ? '<br>' + (PAID.indexOf(o.status) !== -1 ? 'Paid' : 'Payment due') : '') + '</div></div>' +
+      '<div class="cols"><div><h3>' + (inv ? 'Bill to' : 'Ship to') + '</h3>' + addr.map(esc).join('<br>') + '<br>' + esc(o.email) + (o.phone ? '<br>' + esc(o.phone) : '') + '</div><div><h3>From</h3>' + esc(store) + '<br>2638 28th St W<br>Rosamond, CA 93560<br>United States<br>' + esc(S.settings.reply_to || '') + '</div></div>' +
+      '<table><thead><tr><th>Item</th><th class="c">Qty</th>' + (inv ? '<th class="r">Price</th><th class="r">Amount</th>' : '<th class="c">Packed</th>') + '</tr></thead><tbody>' + rows + '</tbody></table>' +
+      (inv ? '<div class="tot"><div><span>Subtotal</span><span>' + money(o.subtotal) + '</span></div><div><span>Shipping</span><span>' + (o.shipping == null ? 'To be quoted' : o.shipping === 0 ? 'Free' : money(o.shipping)) + '</span></div><div class="g"><span>Total</span><span>' + money(o.total) + '</span></div></div>' : '') +
+      (o.notes && !inv ? '<p><b>Customer note:</b> ' + esc(o.notes) + '</p>' : '') +
+      '<div class="foot">Thank you for your order. Questions? Email ' + esc(S.settings.reply_to || 'sales@customleatherapron.com') + ' or call (424) 531-3585.</div>' +
+      '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>';
+    var w = window.open('', '_blank'); if (!w) { toast('Allow pop-ups for this site to print', true); return; }
+    w.document.open(); w.document.write(html); w.document.close();
   }
 
-  // ---------- subscribers ----------
+  /* ================= customers ================= */
+  function vCustomers() {
+    var q = UI.custQ.toLowerCase();
+    var list = S.customers.filter(function (c) { return !q || [c.name, c.email, c.city, c.country, c.phone].join(' ').toLowerCase().indexOf(q) !== -1; });
+    var sorts = { recent: function (a, b) { return (a.last || '') < (b.last || '') ? 1 : -1; }, spent: function (a, b) { return b.spent - a.spent; }, orders: function (a, b) { return b.orders.length - a.orders.length; }, name: function (a, b) { return (a.name || a.email).localeCompare(b.name || b.email); } };
+    list.sort(sorts[UI.custSort]);
+    var buyers = S.customers.filter(function (c) { return c.orders.length; });
+    var repeat = buyers.filter(function (c) { return c.orders.length > 1; }).length;
+    view(ph('Customers', buyers.length + ' with orders · ' + (S.customers.length - buyers.length) + ' from messages only' + (buyers.length ? ' · ' + Math.round(repeat / buyers.length * 100) + '% ordered more than once' : ''), '<button class="btn" id="exp">' + icon('down') + 'Export CSV</button>') +
+      '<div class="card"><div class="toolbar"><div class="search">' + icon('search') + '<input class="input" id="q" type="search" placeholder="Search name, email, city…" value="' + esc(UI.custQ) + '" aria-label="Search customers"></div><span class="spacer"></span>' +
+      '<select class="input" id="c-sort" style="width:auto" aria-label="Sort"><option value="recent">Most recent</option><option value="spent">Most spent</option><option value="orders">Most orders</option><option value="name">Name A–Z</option></select></div>' +
+      (list.length ? '<div class="tw"><table class="t"><thead><tr><th>Customer</th><th class="hide-sm">Location</th><th class="r">Orders</th><th class="r">Spent</th><th class="hide-sm">Last activity</th></tr></thead><tbody>' + list.map(function (c) {
+        return '<tr class="link" data-href="#customers/' + encodeURIComponent(c.email) + '"><td><div style="display:flex;align-items:center;gap:10px"><span class="avatar" style="background:#EDE3DA;color:#5B3A22">' + esc(initials(c.name || c.email)) + '</span><span><b>' + esc(c.name || '—') + '</b><span class="sub">' + esc(c.email) + '</span></span></div></td>' +
+          '<td class="hide-sm">' + esc([c.city, c.country].filter(Boolean).join(', ') || '—') + '</td><td class="r num">' + c.orders.length + '</td><td class="r num strong">' + money(c.spent) + '</td><td class="hide-sm">' + (c.last ? ago(c.last) : '—') + (c.sub ? '<span class="sub">Subscriber</span>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' : emptyState('users', S.customers.length ? 'No customers match' : 'No customers yet', S.customers.length ? '' : 'Customers appear here after their first order or message.')) + '</div>');
+    $('#c-sort').value = UI.custSort;
+    $('#c-sort').addEventListener('change', function () { UI.custSort = this.value; vCustomers(); });
+    liveSearch('#q', 'custQ', vCustomers);
+    $('#exp').addEventListener('click', function () { csv(list, CUST_COLS, 'customers'); });
+    bindRows();
+  }
+  function vCustomer(email) {
+    var c = findCustomer(email);
+    if (!c) { view(ph('Customer not found', '', '', ['#customers', 'Customers'])); return; }
+    var last = c.orders[0], addr = last ? addrLines(last) : [];
+    var live = c.orders.filter(function (o) { return DEAD.indexOf(o.status) === -1; }).length;
+    view('<a class="back" href="#customers">' + icon('left', 15) + 'Customers</a>' + ph(esc(c.name || c.email), c.first ? 'First seen ' + fmtDate(c.first) : '', '<button class="btn primary" id="c-email">' + icon('send') + 'Email customer</button>') +
+      '<div class="kpis">' + kpi('Total spent', money(c.spent), 'Excludes cancelled and refunded') + kpi('Orders', c.orders.length, c.orders.length ? 'Last ' + ago(c.orders[0].created_at) : 'No orders yet') +
+        kpi('Average order', live ? money(c.spent / live) : '—') + kpi('Messages', c.messages.length, c.sub ? 'Newsletter subscriber' : 'Not subscribed') + '</div>' +
+      '<div class="cols"><div class="col"><div class="card"><div class="card-h"><h2>Orders</h2></div>' + (c.orders.length ? orderTable(c.orders, false) : '<div class="card-b muted">No orders yet.</div>') + '</div>' +
+        '<div class="card"><div class="card-h"><h2>Messages</h2></div><div class="mini-list">' + (c.messages.length ? c.messages.map(function (m) { return '<a href="#messages/' + m.id + '"><span><b>' + esc(m.topic || 'Message') + '</b><br><small class="muted">' + esc((m.message || '').slice(0, 90)) + '</small></span><span class="r">' + badge(m.status, MSG_STATUS) + '<br><small class="muted">' + ago(m.created_at) + '</small></span></a>'; }).join('') : '<div class="muted">No messages.</div>') + '</div></div></div>' +
+      '<div class="col"><div class="card"><div class="card-h"><h2>Contact</h2></div><div class="card-b"><dl class="kv"><dt>Email</dt><dd><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a></dd>' + (c.phone ? '<dt>Phone</dt><dd><a href="tel:' + esc(c.phone) + '">' + esc(c.phone) + '</a></dd>' : '') + '<dt>Newsletter</dt><dd>' + (c.sub ? 'Subscribed' : 'No') + '</dd></dl></div></div>' +
+        (addr.length ? '<div class="card"><div class="card-h"><h2>Latest shipping address</h2></div><div class="card-b addr">' + addr.map(esc).join('<br>') + '</div></div>' : '') + '</div></div>');
+    $('#c-email').addEventListener('click', function () { composeEmail(null, null, { to: c.email, title: 'Email ' + (c.name || c.email), subject: '', body: 'Hi ' + ((c.name || '').split(' ')[0] || 'there') + ',\n\n\n\nThank you,\n' + (S.settings.store_name || 'Custom Leather Apron'), after: function () { vCustomer(email); } }); });
+    bindRows();
+  }
+
+  /* ================= messages ================= */
+  function vMessages(id) {
+    var q = UI.msgQ.toLowerCase();
+    var counts = { all: S.messages.length }; S.messages.forEach(function (m) { counts[m.status] = (counts[m.status] || 0) + 1; });
+    var list = S.messages.filter(function (m) { return (UI.msgTab === 'all' || m.status === UI.msgTab) && (!q || [m.name, m.email, m.topic, m.business, m.message].join(' ').toLowerCase().indexOf(q) !== -1); });
+    var m = id ? S.messages.filter(function (x) { return String(x.id) === String(id); })[0] : null;
+    view(ph('Messages', counts.new ? counts.new + ' unread' : 'All caught up', '') +
+      '<div class="card inbox' + (m ? ' reading' : '') + '"><div class="inbox-list"><div class="tabs">' + [['all', 'All']].concat(MSG_STATUS).map(function (s) { return '<button type="button" data-mt="' + s[0] + '" class="' + (UI.msgTab === s[0] ? 'on' : '') + '">' + s[1] + '<em>' + (counts[s[0]] || 0) + '</em></button>'; }).join('') + '</div>' +
+      '<div class="toolbar"><div class="search" style="max-width:none">' + icon('search') + '<input class="input" id="q" type="search" placeholder="Search messages…" value="' + esc(UI.msgQ) + '" aria-label="Search messages"></div></div>' +
+      '<div class="inbox-items">' + (list.length ? list.map(function (x) {
+        return '<a class="ib' + (x.status === 'new' ? ' unread' : '') + (m && x.id === m.id ? ' on' : '') + '" href="#messages/' + x.id + '"><div class="ib-top"><b>' + esc(x.name) + '</b><span class="muted nowrap">' + ago(x.created_at) + '</span></div><div class="ib-sub">' + esc(x.topic || 'General question') + '</div><div class="ib-prev">' + esc((x.message || '').slice(0, 120)) + '</div></a>';
+      }).join('') : emptyState('inbox', S.messages.length ? 'No messages here' : 'No messages yet', S.messages.length ? '' : 'Contact form messages appear here.')) + '</div></div>' +
+      '<div class="reader">' + (m ? reader(m) : '<div class="empty" style="margin:auto">' + icon('inbox') + '<b>Select a message</b>Pick a message on the left to read and reply.</div>') + '</div></div>');
+    $$('[data-mt]').forEach(function (b) { b.addEventListener('click', function () { UI.msgTab = b.getAttribute('data-mt'); vMessages(id); }); });
+    liveSearch('#q', 'msgQ', function () { vMessages(id); });
+    if (m) bindReader(m);
+  }
+  function reader(m) {
+    var c = findCustomer(m.email);
+    var first = (m.name || '').split(' ')[0] || 'there';
+    return '<div class="reader-h"><div style="min-width:0"><a class="back" href="#messages" style="margin-bottom:6px">' + icon('left', 15) + 'Inbox</a><h2>' + esc(m.topic || 'General question') + '</h2>' +
+      '<div class="muted" style="margin-top:4px"><b style="color:var(--ink)">' + esc(m.name) + '</b> &lt;<a href="mailto:' + esc(m.email) + '">' + esc(m.email) + '</a>&gt;' + (m.phone ? ' · <a href="tel:' + esc(m.phone) + '">' + esc(m.phone) + '</a>' : '') + ' · ' + fmtDate(m.created_at, true) + '</div>' +
+      '<div class="facts">' + (m.business ? '<span>Business: ' + esc(m.business) + '</span>' : '') + (m.quantity ? '<span>Quantity: ' + esc(m.quantity) + '</span>' : '') + (m.order_no ? '<span>Order: ' + esc(m.order_no) + '</span>' : '') + (m.attachment_name ? '<span>Logo file: ' + esc(m.attachment_name) + ' (customer will email it)</span>' : '') + (c && c.orders.length ? '<span><a href="#customers/' + encodeURIComponent(m.email) + '">' + c.orders.length + ' order' + (c.orders.length === 1 ? '' : 's') + ' · ' + money(c.spent) + '</a></span>' : '') + '</div></div>' +
+      '<div class="ph-actions" style="align-items:flex-start">' + badge(m.status, MSG_STATUS) + '<select class="input" id="m-status" style="width:auto;height:32px" aria-label="Status">' + MSG_STATUS.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === m.status ? ' selected' : '') + '>Mark ' + s[1].toLowerCase() + '</option>'; }).join('') + '</select><button class="btn sm danger" id="m-del" aria-label="Delete message" title="Delete">' + icon('trash', 15) + '</button></div></div>' +
+      '<div class="reader-b"><div class="msg-body">' + esc(m.message) + '</div>' +
+      (m.replies && m.replies.length ? '<div class="thread">' + m.replies.map(function (r) { return '<div class="tm"><div class="meta">Reply by ' + esc(r.by) + ' · ' + fmtDate(r.at, true) + '</div><div class="msg-body" style="font-size:13.5px">' + esc(r.body) + '</div></div>'; }).join('') + '</div>' : '') +
+      '<label class="field" style="margin-top:22px">Internal notes<textarea class="input" id="m-notes" rows="2" placeholder="Only your team sees this">' + esc(m.admin_notes || '') + '</textarea></label><button class="btn sm" id="m-nsave" style="margin-top:8px">Save notes</button></div>' +
+      '<div class="reply"><label class="field">Reply to ' + esc(m.name) + '<input class="input" id="r-sub" value="' + esc('Re: ' + (m.topic || 'your message')) + '"></label>' +
+      '<textarea class="input" id="r-body" rows="6" aria-label="Reply">' + esc('Hi ' + first + ',\n\nThanks for getting in touch.\n\n\n\n' + (S.settings.store_name || 'Custom Leather Apron')) + '</textarea>' +
+      '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn ghost" id="r-app">' + icon('ext', 15) + 'Open in email app</button><button class="btn primary" id="r-send">' + icon('send', 15) + 'Send reply</button></div></div>';
+  }
+  function bindReader(m) {
+    var upd = function (patch, msg) { return api('admin/message/update', Object.assign({ id: m.id }, patch)).then(function () { toast(msg); return load(true); }).then(function () { vMessages(m.id); }, function (e) { toast(e.message, true); }); };
+    $('#m-status').addEventListener('change', function () { upd({ status: this.value }, 'Marked ' + lbl(MSG_STATUS, this.value).toLowerCase()); });
+    $('#m-nsave').addEventListener('click', function () { busy(this, upd({ admin_notes: $('#m-notes').value }, 'Notes saved')); });
+    $('#m-del').addEventListener('click', function () { confirmBox('Delete this message?', 'The message from ' + esc(m.name) + ' will be permanently deleted.', 'Delete', function () { return api('admin/message/delete', { id: m.id }).then(function () { toast('Message deleted'); return load(true); }).then(function () { location.hash = 'messages'; }); }); });
+    $('#r-app').addEventListener('click', function () { location.href = 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent($('#r-sub').value) + '&body=' + encodeURIComponent($('#r-body').value + '\n\n> ' + (m.message || '').split('\n').join('\n> ')); if (m.status === 'new') upd({ status: 'replied' }, 'Marked replied'); });
+    $('#r-send').addEventListener('click', function () {
+      var body = $('#r-body').value.trim() + '\n\n> ' + (m.message || '').split('\n').join('\n> ');
+      busy(this, api('admin/email', { to: m.email, subject: $('#r-sub').value.trim(), body: body, message_id: m.id })).then(function () { toast('Reply sent'); return load(true); }).then(function () { vMessages(m.id); }, function (e) { toast(e.message, true); });
+    });
+  }
+
+  /* ================= subscribers ================= */
   function vSubscribers() {
-    var q = state.q.toLowerCase(), list = state.subscribers.filter(function (s) { return !q || s.email.toLowerCase().indexOf(q) !== -1; });
-    $('#view').innerHTML = '<div class="toolbar"><input class="search" id="q" placeholder="Search email…" value="' + esc(state.q) + '"><span class="spacer"></span><button type="button" class="btn" id="exp">Export CSV</button></div>' +
-      (list.length ? '<div class="table-wrap"><table class="t"><thead><tr><th>Email</th><th>Source</th><th>Subscribed</th><th></th></tr></thead><tbody>' + list.map(function (s) {
-        return '<tr style="cursor:default"><td class="strong">' + esc(s.email) + '</td><td>' + esc(s.source || '—') + '</td><td>' + fmtDate(s.created_at) + '</td><td class="num"><button type="button" class="btn sm danger" data-unsub="' + esc(s.id) + '">Remove</button></td></tr>';
-      }).join('') + '</tbody></table></div>' : '<div class="card empty"><b>No subscribers yet</b>Newsletter signups from the footer and checkout appear here.</div>');
-    bindSearch(vSubscribers);
-    $('#exp').addEventListener('click', function () { csv(list, [['email', 'Email'], ['source', 'Source'], [function (s) { return new Date(s.created_at).toISOString(); }, 'Subscribed']], 'subscribers'); });
-    $$('[data-unsub]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Confirm'; return; } DB.admin.remove('subscribers', b.getAttribute('data-unsub')).then(function () { toast('Removed'); load(); }); }); });
-  }
-
-  // ---------- products ----------
-  function vProducts() {
-    var P = CLA.products || [], C = CLA.colors || {};
-    var sold = {}; state.orders.filter(function (o) { return ['cancelled', 'refunded'].indexOf(o.status) === -1; }).forEach(function (o) { (o.items || []).forEach(function (i) { sold[i.id] = (sold[i.id] || 0) + i.qty; }); });
-    $('#view').innerHTML = '<div class="card" style="margin-bottom:16px;background:#FBF7F2"><b>Products are set in the website code.</b> <span class="muted">To change a price, name, photo or colour, ask Claude — the change goes live on the site in a couple of minutes.</span></div>' +
-      '<div class="table-wrap"><table class="t"><thead><tr><th></th><th>Product</th><th>Category</th><th>Colours</th><th class="num">Price</th><th class="num">Units ordered</th><th></th></tr></thead><tbody>' +
-      P.map(function (p) {
-        var img = p.photo || (p.photos && p.photos[p.color]) || '';
-        return '<tr style="cursor:default"><td>' + (img ? '<img class="prod-img" src="' + esc(img) + '" alt="">' : '') + '</td><td class="strong">' + esc(p.name) + '<span class="sub">ID: ' + esc(p.id) + '</span></td><td>' + esc(p.cat) + '</td><td class="dots">' + (p.colors || [p.color]).map(function (k) { return C[k] ? '<i title="' + esc(C[k].name) + '" style="background:' + C[k].hex + '"></i>' : ''; }).join('') + '</td><td class="num strong">' + (p.price == null ? '<span class="badge s-awaiting_payment">No price</span>' : money(p.price)) + '</td><td class="num">' + (sold[p.id] || 0) + '</td><td class="num"><a class="btn sm" href="product.html?id=' + esc(p.id) + '" target="_blank" rel="noopener">View ↗</a></td></tr>';
-      }).join('') + '</tbody></table></div>';
-  }
-
-  // ---------- setup ----------
-  function vSetup() {
-    $('#view').innerHTML = '<div class="card setup" style="max-width:860px"><h2>' + (DB.live ? '✅ Database connected' : 'Connect your database (free, ~10 minutes)') + '</h2>' +
-      (DB.live ? '<p>Orders, messages and newsletter signups from the website are saved to your Supabase database and appear here. Only emails listed in the <code>admins</code> table can sign in.</p>' :
-      '<p class="muted">Right now this dashboard is in <b>demo mode</b>: it only shows activity from this browser. Connect a free Supabase database so every order from every customer is saved here.</p>') +
-      '<ol>' +
-        '<li>Create a free account at <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> and click <b>New project</b>.</li>' +
-        '<li>Open <b>SQL Editor → New query</b>, paste everything from <a href="supabase/schema.sql" target="_blank">supabase/schema.sql</a>, and click <b>Run</b>.</li>' +
-        '<li>In the same editor, run this with <b>your</b> admin email:<pre>insert into public.admins (email) values (\'you@example.com\');</pre></li>' +
-        '<li>Go to <b>Authentication → Users → Add user</b>, create that same email with a strong password, and tick <b>Auto confirm</b>.</li>' +
-        '<li>Go to <b>Authentication → Sign In / Providers</b> and turn <b>off</b> "Allow new users to sign up".</li>' +
-        '<li>Go to <b>Project Settings → API</b> and copy the <b>Project URL</b> and the <b>anon public</b> key. Send both to Claude (never the <code>service_role</code> key) — they go into <code>assets/config.js</code>.</li>' +
-      '</ol></div>';
-  }
-
-  // ---------- demo helpers ----------
-  $('#seed').addEventListener('click', function () {
-    var P = (CLA.products || []).filter(function (p) { return p.price != null; }), names = [['Maya', 'Lopez', 'Austin'], ['James', 'Carter', 'Denver'], ['Aisha', 'Khan', 'Toronto'], ['Liam', 'O\'Brien', 'Dublin'], ['Sofia', 'Rossi', 'Chicago'], ['Noah', 'Kim', 'Seattle'], ['Emma', 'Brown', 'Leeds'], ['Omar', 'Farouk', 'Dubai']];
-    var st = ['new', 'new', 'awaiting_payment', 'paid', 'in_production', 'shipped', 'delivered', 'cancelled'];
-    var orders = names.map(function (n, i) {
-      var p = P[i % P.length], qty = 1 + (i % 3 === 0 ? 1 : 0), eng = i % 2 ? '' : n[0].toUpperCase();
-      var price = p.price + (eng ? 15 : 0), sub = price * qty, ship = sub >= 99 ? 0 : 10;
-      var d = new Date(Date.now() - i * 3.3 * 864e5);
-      return { id: 'seed' + i, created_at: d.toISOString(), order_no: 'DEMO-' + (1001 + i), status: st[i], email: n[0].toLowerCase() + '@example.com', phone: null, first_name: n[0], last_name: n[1], company: i === 2 ? 'Sample Café' : null,
-        address1: (100 + i * 7) + ' Sample Street', address2: null, city: n[2], state: null, zip: '00000', country: i > 5 ? 'Other' : 'United States',
-        items: [{ id: p.id, name: p.name, color: (p.colors ? (CLA.colors[p.colors[0]] || {}).name : p.color) || '', engraving: eng, qty: qty, price: price, photo: p.photo || (p.photos && p.photos[p.color]) || '' }],
-        subtotal: sub, shipping: ship, total: sub + ship, notes: null, newsletter: i % 3 === 0, tracking: st[i] === 'shipped' || st[i] === 'delivered' ? 'SAMPLE123' : null };
+    var q = UI.subQ.toLowerCase(), list = S.subscribers.filter(function (s) { return !q || s.email.toLowerCase().indexOf(q) !== -1; });
+    var month = S.subscribers.filter(function (s) { return Date.now() - D(s.created_at) < 30 * DAY; }).length;
+    view(ph('Subscribers', S.subscribers.length + ' total · ' + month + ' in the last 30 days', '<button class="btn" id="s-add">' + icon('plus') + 'Add subscriber</button><button class="btn" id="exp">' + icon('down') + 'Export CSV</button>') +
+      '<div class="card"><div class="toolbar"><div class="search">' + icon('search') + '<input class="input" id="q" type="search" placeholder="Search email…" value="' + esc(UI.subQ) + '" aria-label="Search subscribers"></div></div>' +
+      (list.length ? '<div class="tw"><table class="t"><thead><tr><th>Email</th><th>Source</th><th>Subscribed</th><th></th></tr></thead><tbody>' + list.map(function (s) {
+        var c = findCustomer(s.email); if (c && !c.orders.length) c = null;
+        return '<tr><td class="strong">' + (c ? '<a href="#customers/' + encodeURIComponent(s.email) + '">' + esc(s.email) + '</a><span class="sub">Customer · ' + money(c.spent) + '</span>' : esc(s.email)) + '</td><td>' + esc(s.source || '—') + '</td><td>' + fmtDate(s.created_at) + '</td><td class="r"><button class="btn sm ghost" data-unsub="' + s.id + '" data-email="' + esc(s.email) + '">Remove</button></td></tr>';
+      }).join('') + '</tbody></table></div>' : emptyState('mail', S.subscribers.length ? 'No matches' : 'No subscribers yet', S.subscribers.length ? '' : 'Newsletter sign-ups from the footer and checkout appear here.')) + '</div>');
+    liveSearch('#q', 'subQ', vSubscribers);
+    $('#exp').addEventListener('click', function () { csv(list, [['email', 'Email'], ['source', 'Source'], ['created_at', 'Subscribed']], 'subscribers'); });
+    $('#s-add').addEventListener('click', function () {
+      modal({ title: 'Add subscriber', body: '<label class="field">Email<input id="ns-email" type="email"></label><p class="muted" style="margin:0;font-size:13px">Only add people who have asked to hear from you.</p>', foot: '<button class="btn" data-close>Cancel</button><button class="btn primary" id="ns-ok">Add</button>',
+        onOpen: function (m, close) { $('#ns-ok', m).addEventListener('click', function () { busy(this, api('admin/subscriber/add', { email: $('#ns-email').value.trim() })).then(function () { close(); toast('Subscriber added'); return load(true); }).then(vSubscribers, function (e) { toast(e.message, true); }); }); } });
     });
-    var messages = [{ id: 'm1', created_at: new Date(Date.now() - 36e5).toISOString(), status: 'new', name: 'Sample Customer', email: 'sample@example.com', topic: 'Team / bulk order', business: 'Sample Bistro', quantity: '11 – 25', message: 'This is sample data. Real messages from your contact form will appear here.' }];
-    var subscribers = [{ id: 's1', created_at: new Date().toISOString(), email: 'sample@example.com', source: 'footer' }];
-    DB.admin.demoSeed({ orders: orders, messages: messages, subscribers: subscribers }); load(); toast('Sample data loaded');
-  });
-  $('#clear-demo').addEventListener('click', function () { DB.admin.demoReset(); load(); toast('Demo data cleared'); });
+    $$('[data-unsub]').forEach(function (b) { b.addEventListener('click', function () { confirmBox('Remove subscriber?', esc(b.getAttribute('data-email')) + ' will be removed from your newsletter list.', 'Remove', function () { return api('admin/subscriber/delete', { id: +b.getAttribute('data-unsub') }).then(function () { toast('Removed'); return load(true); }).then(vSubscribers); }); }); });
+  }
 
-  // ---------- start ----------
-  if (!DB) { document.body.innerHTML = '<p style="padding:40px">Dashboard failed to load.</p>'; return; }
-  DB.admin.session().then(function (u) { if (u) showApp(u); else showLogin(); }, showLogin);
-});
+  /* ================= products ================= */
+  function vProducts() {
+    var P = (window.CLA && window.CLA.products) || [], C = (window.CLA && window.CLA.colors) || {};
+    var stats = {}; S.orders.filter(function (o) { return DEAD.indexOf(o.status) === -1; }).forEach(function (o) { (o.items || []).forEach(function (i) { var k = i.id && i.id.indexOf('ai-') === 0 ? 'ai' : i.id; stats[k] = stats[k] || { u: 0, r: 0 }; stats[k].u += i.qty; stats[k].r += i.qty * i.price; }); });
+    view(ph('Products', P.length + ' products in your catalogue', '<a class="btn" href="shop.html" target="_blank" rel="noopener">' + icon('ext') + 'View shop</a>') +
+      '<div class="card" style="margin-bottom:18px"><div class="card-b" style="display:flex;gap:12px;align-items:flex-start">' + icon('tag') + '<div><b>Prices are checked on the server.</b> <span class="muted">Every order is re-priced from this list when it’s placed, so nobody can change a total in their browser. To change a price, photo or description, ask Claude to update the catalogue.</span></div></div></div>' +
+      '<div class="card"><div class="tw"><table class="t"><thead><tr><th>Product</th><th class="hide-sm">Category</th><th class="hide-sm">Colours</th><th class="r">Price</th><th class="r">Units sold</th><th class="r">Revenue</th><th></th></tr></thead><tbody>' +
+      P.map(function (p) {
+        var s = stats[p.id] || { u: 0, r: 0 }, img = p.photo || (p.photos && p.photos[p.color]) || '';
+        return '<tr><td><div style="display:flex;align-items:center;gap:12px">' + (img ? '<img class="thumb" src="' + esc(img) + '" alt="">' : '') + '<span><b>' + esc(p.name) + '</b><span class="sub">' + esc(p.id) + '</span></span></div></td><td class="hide-sm">' + esc(p.cat) + '</td>' +
+          '<td class="hide-sm"><span style="display:flex;gap:4px">' + (p.colors || [p.color]).map(function (k) { return C[k] ? '<i title="' + esc(C[k].name) + '" style="width:14px;height:14px;border-radius:50%;background:' + C[k].hex + ';box-shadow:0 0 0 1px rgba(0,0,0,.15);display:inline-block"></i>' : ''; }).join('') + '</span></td>' +
+          '<td class="r strong">' + (p.price == null ? '<span class="badge s-awaiting_payment plain">Quote only</span>' : money(p.price)) + '</td><td class="r num">' + s.u + '</td><td class="r num">' + money(s.r) + '</td><td class="r"><a class="btn sm" href="product.html?id=' + esc(p.id) + '" target="_blank" rel="noopener">View</a></td></tr>';
+      }).join('') +
+      (stats.ai ? '<tr><td><b>Designed on site</b><span class="sub">Custom crossback from the design page</span></td><td class="hide-sm">custom</td><td class="hide-sm"></td><td class="r strong">' + money(119) + '</td><td class="r num">' + stats.ai.u + '</td><td class="r num">' + money(stats.ai.r) + '</td><td></td></tr>' : '') +
+      '</tbody></table></div><div class="card-f" style="justify-content:flex-start"><span class="muted" style="font-size:13px">Engraving adds $15 per apron. Shipping is free over $99, $10 in the US below that, and quoted for other countries.</span></div></div>');
+  }
+
+  /* ================= settings ================= */
+  function vSettings(sec) {
+    sec = sec || 'store';
+    var st = S.settings, tabs = [['store', 'Store & emails'], ['account', 'Your account'], ['team', 'Team'], ['data', 'Data & backup']];
+    var body = '';
+    if (sec === 'store') body =
+      '<div class="card"><div class="card-h"><h2>Store details</h2></div><div class="card-b stack">' +
+        '<label class="field">Store name<input id="s-name" value="' + esc(st.store_name) + '"></label>' +
+        '<div class="grid2"><label class="field">Send alerts to<input id="s-notify" type="email" value="' + esc(st.notify_email) + '"><small>New orders and messages are emailed here.</small></label>' +
+        '<label class="field">Customer replies go to<input id="s-reply" type="email" value="' + esc(st.reply_to) + '"><small>The Reply-To on emails you send.</small></label></div>' +
+        '<label class="field">Send emails from<input id="s-from" type="email" value="' + esc(st.from_email) + '"><small>Use an address on your store’s domain so emails don’t land in spam.</small></label>' +
+      '</div></div>' +
+      '<div class="card"><div class="card-h"><h2>Notifications</h2></div><div class="card-b stack">' +
+        '<label class="check"><input type="checkbox" id="s-no"' + (st.notify_orders === '1' ? ' checked' : '') + '><span>Email me when a new order comes in</span></label>' +
+        '<label class="check"><input type="checkbox" id="s-nm"' + (st.notify_messages === '1' ? ' checked' : '') + '><span>Email me when someone sends a message</span></label>' +
+        '<label class="check"><input type="checkbox" id="s-cc"' + (st.customer_confirmation === '1' ? ' checked' : '') + '><span>Send customers an order confirmation<small>Lists their items and totals, and explains how payment works.</small></span></label>' +
+        '<label class="field">Payment note in the confirmation<textarea id="s-pay" rows="3">' + esc(st.payment_instructions) + '</textarea></label>' +
+      '</div><div class="card-f"><button class="btn" id="s-test">Send test email</button><button class="btn primary" id="s-save">Save settings</button></div></div>';
+    if (sec === 'account') body =
+      '<div class="card"><div class="card-h"><h2>Your account</h2></div><div class="card-b"><dl class="kv"><dt>Name</dt><dd>' + esc(S.me.name || '—') + '</dd><dt>Email</dt><dd>' + esc(S.me.email) + '</dd><dt>Last sign-in</dt><dd>' + (S.me.last_login ? fmtDate(S.me.last_login, true) : '—') + '</dd></dl></div></div>' +
+      '<div class="card"><div class="card-h"><h2>Change password</h2></div><form class="card-b stack" id="pw-form"><input type="email" autocomplete="username" value="' + esc(S.me.email) + '" hidden>' +
+        '<label class="field">Current password<input id="pw-cur" type="password" autocomplete="current-password" required></label>' +
+        '<div class="grid2"><label class="field">New password<input id="pw-new" type="password" autocomplete="new-password" required minlength="10"><small>At least 10 characters, with letters and a number.</small></label><label class="field">Confirm new password<input id="pw-new2" type="password" autocomplete="new-password" required></label></div>' +
+        '<div><button class="btn primary" type="submit">Update password</button></div></form></div>';
+    if (sec === 'team') body =
+      '<div class="card"><div class="card-h"><h2>People with access</h2><button class="btn sm" id="t-add">' + icon('plus', 14) + 'Add person</button></div><div class="tw"><table class="t"><thead><tr><th>Name</th><th>Email</th><th>Last sign-in</th><th></th></tr></thead><tbody>' +
+        S.admins.map(function (a) { var me = +a.id === +S.me.id; return '<tr><td class="strong">' + esc(a.name || '—') + (me ? ' <span class="badge plain">You</span>' : '') + '</td><td>' + esc(a.email) + '</td><td>' + (a.last_login ? ago(a.last_login) : 'Never') + '</td><td class="r">' + (me ? '' : '<button class="btn sm ghost" data-rm="' + a.id + '" data-email="' + esc(a.email) + '">Remove</button>') + '</td></tr>'; }).join('') +
+      '</tbody></table></div></div>';
+    if (sec === 'data') body =
+      '<div class="card"><div class="card-h"><h2>Export</h2></div><div class="card-b stack"><p class="muted" style="margin:0">Download your data as spreadsheets or a full backup. It’s stored on your own hosting, outside the public website folder.</p>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="x-orders">' + icon('down') + 'Orders CSV</button><button class="btn" id="x-cust">' + icon('down') + 'Customers CSV</button><button class="btn" id="x-subs">' + icon('down') + 'Subscribers CSV</button><a class="btn primary" href="api/?r=admin/export">' + icon('down') + 'Full backup (JSON)</a></div></div></div>';
+    view(ph('Settings', '', '') + '<div class="set-grid"><nav class="set-nav" aria-label="Settings sections">' + tabs.map(function (t) { return '<a href="#settings/' + t[0] + '" class="' + (sec === t[0] ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</nav><div class="set-sec">' + body + '</div></div>');
+
+    if (sec === 'store') {
+      $('#s-save').addEventListener('click', function () {
+        busy(this, api('admin/settings', { store_name: $('#s-name').value, notify_email: $('#s-notify').value.trim(), reply_to: $('#s-reply').value.trim(), from_email: $('#s-from').value.trim(),
+          notify_orders: $('#s-no').checked, notify_messages: $('#s-nm').checked, customer_confirmation: $('#s-cc').checked, payment_instructions: $('#s-pay').value }))
+          .then(function (r) { S.settings = r.settings; toast('Settings saved'); }, function (e) { toast(e.message, true); });
+      });
+      $('#s-test').addEventListener('click', function () { busy(this, api('admin/test_email', {})).then(function () { toast('Test email sent to ' + S.settings.notify_email); }, function (e) { toast(e.message, true); }); });
+    }
+    if (sec === 'account') $('#pw-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if ($('#pw-new').value !== $('#pw-new2').value) { toast('The new passwords don’t match', true); return; }
+      busy($('button[type=submit]', this), api('admin/password', { current: $('#pw-cur').value, new: $('#pw-new').value })).then(function () { toast('Password updated'); vSettings('account'); }, function (x) { toast(x.message, true); });
+    });
+    if (sec === 'team') {
+      $('#t-add').addEventListener('click', function () {
+        modal({ title: 'Give someone access', body: '<div class="grid2"><label class="field">Name<input id="na-name"></label><label class="field">Email<input id="na-email" type="email"></label></div><label class="field">Temporary password<input id="na-pw" type="text" autocomplete="off"><small>Share it with them privately. They can change it under Your account.</small></label>',
+          foot: '<button class="btn" data-close>Cancel</button><button class="btn primary" id="na-ok">Add person</button>',
+          onOpen: function (m, close) {
+            var chars = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            $('#na-pw', m).value = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(10)), function (b) { return chars[b % chars.length]; }).join('') + (crypto.getRandomValues(new Uint8Array(1))[0] % 90 + 10);
+            $('#na-ok', m).addEventListener('click', function () { busy(this, api('admin/admins/add', { name: $('#na-name').value.trim(), email: $('#na-email').value.trim(), password: $('#na-pw').value })).then(function () { close(); toast('Access added'); return load(true); }).then(function () { vSettings('team'); }, function (e) { toast(e.message, true); }); });
+          } });
+      });
+      $$('[data-rm]').forEach(function (b) { b.addEventListener('click', function () { confirmBox('Remove access?', esc(b.getAttribute('data-email')) + ' will no longer be able to sign in.', 'Remove', function () { return api('admin/admins/remove', { id: +b.getAttribute('data-rm') }).then(function () { toast('Access removed'); return load(true); }).then(function () { vSettings('team'); }); }); }); });
+    }
+    if (sec === 'data') {
+      $('#x-orders').addEventListener('click', function () { csv(S.orders, ORDER_COLS, 'orders'); });
+      $('#x-cust').addEventListener('click', function () { csv(S.customers, CUST_COLS, 'customers'); });
+      $('#x-subs').addEventListener('click', function () { csv(S.subscribers, [['email', 'Email'], ['source', 'Source'], ['created_at', 'Subscribed']], 'subscribers'); });
+    }
+  }
+
+  /* ================= boot ================= */
+  function boot() {
+    if (/github\.io$/.test(location.hostname) || location.protocol === 'file:') { showAuth('offline'); return; }
+    api('admin/session').then(function (r) {
+      CSRF = r.csrf;
+      if (r.admin) start(); else showAuth(r.needs_setup ? 'setup' : 'login');
+    }, function () { showAuth('offline'); $('#auth-offline').textContent = 'The store server isn’t responding right now. Please try again in a minute.'; });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  // quietly check for new orders and messages every 2 minutes
+  setInterval(function () {
+    if ($('#app').classList.contains('hidden') || $('.modal-bg') || document.visibilityState !== 'visible' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    var before = S.orders.length + S.messages.length;
+    load(true).then(function () { if (S.orders.length + S.messages.length > before) { toast('New activity'); route(); } }, function () { /* offline, try later */ });
+  }, 120000);
+})();
