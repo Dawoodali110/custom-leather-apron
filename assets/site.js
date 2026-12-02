@@ -22,7 +22,32 @@
   ];
   var COPY = {"classic": {"title": "Classic Leather Apron — Full-Grain, Personalized", "meta": "The Classic Leather Apron: full-grain leather, cross-back straps, solid brass buckles and a riveted chest patch engraved with your logo or name. Five colours.", "intro": "The apron that started it all. Full-grain leather, cross-back straps and solid brass hardware — with a riveted chest patch ready for your name or logo.", "long": ["Some tools earn their place on the hook by the door. The Classic Leather Apron is one of them. Cut from full-grain leather, it shrugs off splashes, sparks and spills — and grows richer in colour every time you put it on.", "Cross-back straps spread the weight across your shoulders instead of your neck, so it stays comfortable through a double shift. Solid brass buckles dial in the fit in seconds, and a side ring keeps a towel exactly where your hand expects it.", "Up front, a deep double pocket carries a phone, notebook, thermometer or tape measure, while riveted corners protect the places aprons wear out first. Then make it unmistakably yours: we engrave your logo, initials or business name on the chest patch."], "features": ["Full-grain leather in Brown, Black, Tan, Oxblood or Olive", "Cross-back straps with solid brass buckles", "Deep double front pocket with riveted corners", "Side towel ring for quick wipe-downs", "Riveted chest patch, ready for your engraving"], "best": "Chefs, baristas, bartenders, makers and serious home cooks."}, "barber": {"title": "Barber Leather Apron with Clipper & Shear Pockets", "meta": "A black full-grain leather barber apron with clipper, trimmer, shear and comb pockets, tan cross-back straps and an engravable patch. Built for the chair.", "intro": "Built for the chair. Black full-grain leather, tan cross-back straps and pockets cut for clippers, trimmers, shears and combs.", "long": ["Great barbering is about having the right tool in your hand without ever looking away from the mirror. The Barber Leather Apron keeps clippers, trimmers, shears and combs exactly where you reach for them — in structured leather sleeves that hold their shape all day.", "Hair brushes straight off the smooth black leather, so you look as sharp at your last cut as you did at your first. Tan cross-back straps take the strain off your neck, and brass hardware adds a quiet touch of polish to the shop floor.", "Engrave your shop name or logo on the chest patch and give the whole team a signature look clients remember."], "features": ["Black full-grain leather with contrast tan straps", "Slim sleeves for clippers and trimmers", "Dedicated shear and comb pockets", "Smooth finish that hair brushes right off", "Embossed Barber patch — or your own logo"], "best": "Barbers, hairstylists, groomers and tattoo artists."}, "workshop": {"title": "Leather Workshop Apron for Woodworking & Tools", "meta": "A heavy-duty workshop apron with leather tool pockets, a hammer loop, pencil holder and towel ring. Made for woodworkers, carpenters and makers. Add your logo.", "intro": "A heavy-duty work apron with leather tool pockets, a hammer loop and a pencil holder — made for woodworkers, carpenters and makers.", "long": ["Every trip back to the bench costs you momentum. The Workshop Leather Apron keeps your most-used tools on your body: screwdrivers, a tape measure, wrenches, pliers and a carpenter's pencil, each in its own leather pocket, with a hammer loop on the side.", "The tough, dark body takes on wood glue, stain and shavings without complaint, while full-grain leather reinforces the pockets and corners where tools rub hardest. Cross-back straps keep the load on your shoulders, not your neck, through long build days.", "A towel ring and lower D-ring handle rags and clips, and the chest patch can carry your workshop name or logo — perfect for small teams, makerspaces and gifts for the woodworker who has everything."], "features": ["Leather tool pockets for drivers, wrenches and pliers", "Side hammer loop and pencil holder", "Towel ring and lower D-ring", "Riveted, leather-reinforced corners", "Engravable Workshop patch"], "best": "Woodworkers, carpenters, blacksmiths, mechanics and DIY makers."}, "chefpro": {"title": "Chef Pro Leather Apron with Knife & Utensil Pockets", "meta": "The Chef Pro Leather Apron: full-bib leather with deep utensil pockets, a knife sleeve, towel ring and cross-back straps. Brown or black, personalized with your logo.", "intro": "Our hardest-working kitchen apron. A full leather bib with deep utensil pockets, a knife sleeve and a towel ring — in Brown or Black.", "long": ["Designed around the rhythm of a busy pass. Deep front pockets hold tongs, whisks, spatulas and spoons upright and within reach, while a dedicated knife sleeve keeps a paring knife or thermometer secure.", "The full bib covers you from chest to knee, so oil spatter and sauce splashes wipe away instead of soaking through. Cross-back straps distribute the weight evenly, and the towel ring means no more hunting for a side towel mid-service.", "Choose rich Brown or sharp Black, then add your restaurant's logo or your own name to the Chef Collection patch."], "features": ["Full-bib coverage in Brown or Black leather", "Deep pockets for tongs, whisks and spatulas", "Knife and thermometer sleeve", "Towel ring and cross-back straps", "Engraved Chef Collection patch — or your logo"], "best": "Professional chefs, line cooks, caterers and passionate home cooks."}, "artist": {"title": "Artist Leather Apron with Brush Pockets", "meta": "A full-grain leather artist apron with brush pockets, a palette-knife slot, paint tube pockets and a towel ring. For painters, potters and illustrators.", "intro": "A studio apron that loves paint as much as you do. Full-grain leather with brush pockets, a palette-knife slot and a towel ring.", "long": ["Paint, clay and charcoal belong on the canvas — not on your clothes. The Artist Studio Apron gives every tool a home: tall brush pockets keep bristles upright, a slim slot holds your palette knife, and smaller pockets carry tubes and a watercolour pan.", "Leather wipes clean in seconds and wears every splash as part of its story. A towel ring on the side keeps a rag ready for quick brush cleans, and riveted corners stand up to years of studio life.", "Engrave your name or studio mark on the patch — a beautiful gift for painters, potters, illustrators and art teachers."], "features": ["Tall brush pockets and palette-knife slot", "Pockets for paint tubes and a watercolour pan", "Side towel ring for brush cleaning", "Wipe-clean full-grain leather", "Engravable Artist Collection patch"], "best": "Painters, potters, illustrators, sculptors and art teachers."}, "bbq": {"title": "BBQ Leather Apron for Grilling — Personalized Gift", "meta": "A leather BBQ apron with pockets for spatula, fork, brush and thermometer, a sauce-bottle sleeve and towel ring. A personalized gift every grill master will use.", "intro": "Built for fire and smoke. A leather grilling apron with pockets for your spatula, fork, brush and thermometer — and a sleeve for the sauce.", "long": ["Leather is the original grilling armour. It handles heat, flare-ups and grease far better than cotton, and every cookout adds a little more character.", "Up front, tool pockets hold a spatula, meat fork, basting brush and probe thermometer, with a side sleeve for your squeeze bottle of sauce and a towel ring for the inevitable mess. A second ring keeps tongs or a bottle opener on hand.", "Engrave a name, nickname or backyard brand on the BBQ Collection patch for a gift that gets used every weekend."], "features": ["Pockets for spatula, fork, brush and thermometer", "Sauce-bottle sleeve and tong ring", "Towel ring for quick clean-ups", "Heat-tough leather with riveted corners", "Engravable BBQ Collection patch"], "best": "Pitmasters, backyard grillers, smokehouse crews and BBQ gift-givers."}};
   var SPECS = [["Leather", "Full-grain leather that softens and darkens with wear"], ["Hardware", "Solid brass buckles, rings and rivets"], ["Stitching", "Waxed thread, double-stitched at stress points"], ["Fit", "Adjustable cross-back straps — one size fits most adults"], ["Personalization", "Logo, name or initials engraved on the chest patch (+$15)"], ["Care", "Wipe clean with a damp cloth; condition every few months"], ["Warranty", "1-year craftsmanship warranty"]];
-  var SITE = 'https://customleatherapron.us/';
+  var CFG = window.CLA_SITE || {};
+  var SITE = (CFG.site || 'https://customleatherapron.us').replace(/\/?$/, '/');
+  (function applyPhotoOverrides() {
+    var ph = CFG.photos || {};
+    PRODUCTS.forEach(function (p) {
+      if (p.photos) Object.keys(p.photos).forEach(function (c) { if (ph[p.id + ':' + c]) p.photos[c] = ph[p.id + ':' + c]; });
+      if (ph[p.id]) { if (p.photos) p.photos[p.color] = ph[p.id]; else p.photo = ph[p.id]; }
+      if (!p.photos && ph[p.id + ':' + p.color]) p.photo = ph[p.id + ':' + p.color];
+    });
+  })();
+  var CONTACT = Object.assign({ email: 'sales@customleatherapron.com', phone: '(424) 531-3585', address: '2638 28th St W, Rosamond, CA 93560' }, (function (c) { var o = {}; Object.keys(c || {}).forEach(function (k) { if (c[k]) o[k] = c[k]; }); return o; })(CFG.contact));
+  function telHref(p) { var d = String(p).replace(/[^\d+]/g, ''); if (d && d[0] !== '+') d = (d.length === 10 ? '+1' : '+') + d; return 'tel:' + d; }
+  function mapsHref(a) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a).replace(/%20/g, '+').replace(/%2C/g, ','); }
+  function track(kind, data) {
+    try {
+      var t = CFG.track || {};
+      if (kind === 'add' && window.fbq) window.fbq('track', 'AddToCart', { value: data.value, currency: 'USD' });
+      if (kind !== 'purchase' && kind !== 'lead') return;
+      var key = 'cla_tracked_' + data.order; if (localStorage.getItem(key)) return; localStorage.setItem(key, '1');
+      if (window.fbq) window.fbq('track', kind === 'purchase' ? 'Purchase' : 'Lead', { value: data.value, currency: 'USD', content_type: 'product' }, { eventID: data.order });
+      if (window.gtag) {
+        if (t.ga4) window.gtag('event', kind === 'purchase' ? 'purchase' : 'generate_lead', { transaction_id: data.order, value: data.value, currency: 'USD' });
+        if (t.gads && t.gadsLabel) window.gtag('event', 'conversion', { send_to: t.gads + '/' + t.gadsLabel, value: data.value, currency: 'USD', transaction_id: data.order });
+      }
+    } catch (e) { /* tracking must never break the page */ }
+  }
   var BRAND = 'Custom Leather Apron';
   var CAT_COPY = {"all": {"h1": "Shop Leather Aprons", "intro": "Handcrafted full-grain leather aprons for every trade — each one finished with solid brass hardware and ready for your logo or name.", "title": "Shop Leather Aprons — Chef, Barber, Workshop, BBQ & Artist", "meta": "Shop handcrafted full-grain leather aprons for chefs, barbers, woodworkers, artists and pitmasters. Personalize with your logo or name. Free shipping over $99."}, "chef": {"h1": "Leather Chef Aprons", "intro": "Kitchen-tough leather bibs with deep utensil pockets, knife sleeves and towel rings — built for the heat of service.", "title": "Leather Chef Aprons — Personalized Kitchen Aprons", "meta": "Leather chef aprons with utensil pockets, knife sleeves and towel rings. Full-grain leather, cross-back straps and your restaurant logo engraved on the chest."}, "barber": {"h1": "Leather Barber Aprons", "intro": "Sleek black leather with sleeves for clippers, trimmers, shears and combs. Hair brushes right off.", "title": "Leather Barber Aprons with Clipper Pockets", "meta": "Black full-grain leather barber aprons with clipper, trimmer, shear and comb pockets. Personalize with your barbershop logo."}, "workshop": {"h1": "Leather Workshop Aprons", "intro": "Heavy-duty work aprons with tool pockets, hammer loops and pencil holders for woodworkers and makers.", "title": "Leather Workshop & Woodworking Aprons", "meta": "Heavy-duty leather workshop aprons with tool pockets, hammer loop and pencil holder. Built for woodworkers, carpenters and makers."}, "artist": {"h1": "Leather Artist Aprons", "intro": "Studio aprons with tall brush pockets, a palette-knife slot and a towel ring. Paint wipes off; character stays.", "title": "Leather Artist Aprons for Painters & Potters", "meta": "Full-grain leather artist aprons with brush pockets, palette-knife slot and towel ring — for painters, potters and illustrators."}, "bbq": {"h1": "Leather BBQ Aprons", "intro": "Grilling aprons that handle heat and smoke, with pockets for your spatula, fork, brush and thermometer.", "title": "Leather BBQ & Grilling Aprons — Personalized Gifts", "meta": "Leather BBQ aprons with tool pockets, sauce-bottle sleeve and towel ring. A personalized gift every grill master will use."}};
   var CATS = [
@@ -92,6 +117,7 @@
   function writeCart(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) { /* storage unavailable */ } updateBadge(); }
   function cartCount() { return readCart().reduce(function (s, x) { return s + x.qty; }, 0); }
   function addToCart(item) {
+    track('add', { value: (item.price || 0) * (item.qty || 1) });
     var c = readCart();
     var same = c.filter(function (x) { return x.id === item.id && x.color === item.color && (x.text || '') === (item.text || ''); })[0];
     if (same) same.qty = Math.min(20, same.qty + item.qty); else c.push(item);
@@ -167,6 +193,41 @@
   var LOGO = '<svg aria-hidden="true" width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#C98B4B" stroke-width="2.4" stroke-linejoin="round"><path d="M16 5c3 3 13 3 16 0 2 4 6 6 11 6-1 5 0 9 3 12-3 3-4 7-3 12-5 0-9 2-11 6-3-3-13-3-16 0-2-4-6-6-11-6 1-5 0-9-3-12 3-3 4-7 3-12 5 0 9-2 11-6z"/></svg>';
 
   // ---------- Header / Footer ----------
+  function announcementBar() {
+    var an = CFG.announce || {};
+    if (an.hide) return '';
+    if (an.title || an.text) return '<div class="topbar"><div class="wrap topbar-one"><div>' + (an.title ? '<b>' + esc(an.title) + '</b>' : '') + (an.title && an.text ? ' ' : '') + esc(an.text || '') + '</div></div></div>';
+    return '<div class="topbar"><div class="wrap">' +
+      '<div>' + icon('truck') + 'Free Shipping on Orders Over $99</div>' +
+      '<div>' + icon('shield') + '1-Year Craftsmanship Warranty</div>' +
+      '<div>' + icon('scissors') + 'Custom Engraving Available</div>' +
+    '</div></div>';
+  }
+  var SOCIAL_ICONS = {
+    instagram: ['Instagram', '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>'],
+    facebook: ['Facebook', '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>'],
+    youtube: ['YouTube', '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>'],
+    pinterest: ['Pinterest', '<circle cx="12" cy="12" r="9"/><path d="M11 8.5c3-1 5 .5 5 3s-2 4-3.5 3.5M12 11l-2.5 9"/>'],
+    tiktok: ['TikTok', '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.5 2.5 4.5 5 4.5"/>'],
+    'x.com': ['X', '<path d="M4 4l16 16M20 4L4 20"/>'], twitter: ['X', '<path d="M4 4l16 16M20 4L4 20"/>'],
+    linkedin: ['LinkedIn', '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>']
+  };
+  function socialLinks() {
+    var list = (CFG.social || []).filter(function (u) { return /^https:\/\//.test(u); });
+    if (!list.length) return '';
+    return '<div class="socials">' + list.map(function (u) {
+      var k = Object.keys(SOCIAL_ICONS).filter(function (n) { return u.toLowerCase().indexOf(n) !== -1; })[0], ic = k ? SOCIAL_ICONS[k] : ['Website', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'];
+      return '<a href="' + esc(u) + '" target="_blank" rel="noopener me" aria-label="' + ic[0] + '"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ic[1] + '</svg></a>';
+    }).join('') + '</div>';
+  }
+  function reviewLinks() {
+    var rv = CFG.reviews || {}, out = [];
+    if (rv.trustpilot) out.push(['Trustpilot', rv.trustpilot]);
+    if (rv.google) out.push(['Google', rv.google]);
+    if (rv.link) out.push([rv.name || 'Reviews', rv.link]);
+    return out.length ? '<div class="f-reviews">' + out.map(function (x) { return '<a href="' + esc(x[1]) + '" target="_blank" rel="noopener">★ Read our reviews on ' + esc(x[0]) + '</a>'; }).join('') + '</div>' : '';
+  }
+
   function renderHeader() {
     var el = $('#site-header'); if (!el) return;
     var active = document.body.getAttribute('data-page');
@@ -175,11 +236,7 @@
       ['customize', 'Customize', 'product.html', 1], ['ai', 'Design with AI', 'design-ai.html'], ['about', 'About', 'about.html'], ['contact', 'Contact', 'contact.html']
     ];
     el.innerHTML =
-      '<div class="topbar"><div class="wrap">' +
-        '<div>' + icon('truck') + 'Free Shipping on Orders Over $99</div>' +
-        '<div>' + icon('shield') + '1-Year Craftsmanship Warranty</div>' +
-        '<div>' + icon('scissors') + 'Custom Engraving Available</div>' +
-      '</div></div>' +
+      announcementBar() +
       '<header class="site-header"><nav class="nav" aria-label="Main">' +
         '<a class="brand" href="index.html" aria-label="Custom Leather Apron — home"><img class="brand-logo" src="assets/img/logo-light.webp" alt="Custom Leather Apron" width="900" height="334"></a>' +
         '<div class="nav-links" id="nav-links">' + links.map(function (l) {
@@ -216,15 +273,16 @@
         '<div class="f-cols">' +
           '<div style="flex:1.4 1 280px;padding-left:0;gap:18px"><a class="brand" href="index.html" aria-label="Custom Leather Apron — home"><img class="brand-logo foot" src="assets/img/logo-light.webp" alt="Custom Leather Apron" width="900" height="334" loading="lazy"></a>' +
             '<p style="margin:0;font-size:15px;max-width:290px">Handcrafted full-grain leather aprons for chefs, barbers, woodworkers, artists and pitmasters — personalized with your logo or name and built to last for years.</p>' +
-            '<div class="socials"><a href="#" aria-label="Instagram"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a><a href="#" aria-label="Facebook"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15 3h-2a4 4 0 0 0-4 4v14M6 11h8"/></svg></a><a href="#" aria-label="YouTube"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg></a><a href="#" aria-label="Pinterest"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M10 21l2-9M12 12a2.5 2.5 0 1 1 2.5 2.5"/></svg></a><a href="#" aria-label="TikTok"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 3v12a4 4 0 1 1-4-4M14 3c0 3 2 5 5 5"/></svg></a></div></div>' +
+            socialLinks() + reviewLinks() + '</div>' +
           '<div style="flex:1 1 160px;border-left:1px solid #3A2C22"><h4>Shop</h4>' + CATS.map(function (c) { return '<a href="shop.html?cat=' + c.id + '">' + c.label + '</a>'; }).join('') + '</div>' +
           '<div style="flex:1 1 170px"><h4>Quick Links</h4><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="shop.html">Collections</a><a href="design-ai.html">Design with AI</a><a href="about.html">About Us</a><a href="contact.html">Contact Us</a></div>' +
           '<div style="flex:1.2 1 220px"><h4>Customer Support</h4>' +
             [['help', 'FAQs', 'index.html#faq'], ['truck', 'Shipping Policy', 'shipping.html'], ['ret', 'Returns &amp; Refunds', 'returns.html']].map(function (x) { return '<a class="ic" href="' + x[2] + '">' + icon(x[0]) + x[1] + '</a>'; }).join('') + '</div>' +
           '<div style="flex:1.3 1 240px;border-left:1px solid #3A2C22;padding-left:32px;gap:14px"><h4>Contact Us</h4>' +
-            '<a class="ic" href="tel:+14245313585">' + icon('phone') + '(424) 531-3585</a>' +
-            '<a class="ic" href="mailto:sales@customleatherapron.com">' + icon('mail') + 'sales@customleatherapron.com</a>' +
-            '<a class="ic" href="https://www.google.com/maps/search/?api=1&query=2638+28th+St+W,+Rosamond,+CA+93560" target="_blank" rel="noopener">' + icon('pin') + '2638 28th St W,<br>Rosamond, CA 93560</a>' +
+            (CONTACT.phone ? '<a class="ic" href="' + telHref(CONTACT.phone) + '">' + icon('phone') + esc(CONTACT.phone) + '</a>' : '') +
+            (CONTACT.whatsapp ? '<a class="ic" href="https://wa.me/' + String(CONTACT.whatsapp).replace(/\D/g, '') + '" target="_blank" rel="noopener">' + icon('phone') + 'WhatsApp</a>' : '') +
+            '<a class="ic" href="mailto:' + esc(CONTACT.email) + '">' + icon('mail') + esc(CONTACT.email) + '</a>' +
+            (CONTACT.address ? '<a class="ic" href="' + mapsHref(CONTACT.address) + '" target="_blank" rel="noopener">' + icon('pin') + esc(CONTACT.address).replace(/, (?=[^,]+,[^,]+$)/, ',<br>') + '</a>' : '') +
             '<a class="ic" href="contact.html">' + icon('help') + 'Contact form</a></div>' +
         '</div>' +
         '<div class="trust">' + trust.map(function (t) { return '<div><span style="color:#D9954E">' + icon(t[0], 34, ' stroke-width="1.3"') + '</span><div><b>' + t[1] + '</b><small>' + t[2] + '</small></div></div>'; }).join('') + '</div>' +
@@ -494,7 +552,7 @@
       lines.push('', msg);
       var hasFile = !!$('#cf-file').files[0];
       if (hasFile) lines.push('', '(I will attach my logo file: ' + $('#cf-file').files[0].name + ')');
-      var mail = 'mailto:sales@customleatherapron.com?subject=' + encodeURIComponent(t + ' — ' + name) + '&body=' + encodeURIComponent(lines.join('\n'));
+      var mail = 'mailto:' + CONTACT.email + '?subject=' + encodeURIComponent(t + ' — ' + name) + '&body=' + encodeURIComponent(lines.join('\n'));
       var row = { name: name, email: email, phone: $('#cf-phone').value.trim() || null, topic: t,
         business: topic.value === 'bulk' ? ($('#cf-biz').value.trim() || null) : null, quantity: topic.value === 'bulk' ? $('#cf-qty').value : null,
         order_no: topic.value === 'support' ? ($('#cf-order').value.trim() || null) : null, message: msg, attachment_name: hasFile ? $('#cf-file').files[0].name : null };
@@ -503,8 +561,8 @@
         btn.disabled = false;
         $('#contact-done h2').textContent = viaEmail ? 'Your message is ready' : 'Message sent — thank you!';
         $('#contact-done-text').innerHTML = viaEmail
-          ? 'Your email app should have opened with everything filled in — just press <b>Send</b>. If it didn\'t open, email us directly at <a href="mailto:sales@customleatherapron.com">sales@customleatherapron.com</a>.'
-          : 'We\'ve received your message and will reply to <b>' + esc(email) + '</b>.' + (hasFile ? ' Please email your logo file to <a href="mailto:sales@customleatherapron.com">sales@customleatherapron.com</a> with your name in the subject.' : '');
+          ? 'Your email app should have opened with everything filled in — just press <b>Send</b>. If it didn\'t open, email us directly at <a href="mailto:' + esc(CONTACT.email) + '">' + esc(CONTACT.email) + '</a>.'
+          : 'We\'ve received your message and will reply to <b>' + esc(email) + '</b>.' + (hasFile ? ' Please email your logo file to <a href="mailto:' + esc(CONTACT.email) + '">' + esc(CONTACT.email) + '</a> with your name in the subject.' : '');
         $('#cf-file-hint').classList.toggle('hidden', !(viaEmail && hasFile));
         form.classList.add('hidden'); $('#contact-done').classList.remove('hidden');
       }
@@ -515,7 +573,39 @@
     $('#cf-again').addEventListener('click', function () { form.reset(); syncTopic(); $('#cf-file-name').textContent = 'Choose a PNG, JPG, SVG or PDF'; $('#contact-done').classList.add('hidden'); form.classList.remove('hidden'); });
   }
 
+  function showDone(first, orderNo, email, html, resend) {
+    $('#co-done-name').textContent = first || 'there'; $('#co-done-id').textContent = orderNo; $('#co-done-email').textContent = email || 'you';
+    $('#co-done-how').innerHTML = html;
+    $('#co-resend').classList.toggle('hidden', !resend);
+    $('#co-main').classList.add('hidden'); $('#co-empty').classList.add('hidden'); $('#co-done').classList.remove('hidden'); window.scrollTo(0, 0);
+  }
+  function checkoutReturn() {
+    var q = new URLSearchParams(location.search), ret = q.get('return'), no = q.get('order'), cancelled = q.get('cancelled');
+    if (cancelled) {
+      showDone('', cancelled, '', 'Payment wasn’t completed, so nothing was charged. Your order <b>' + esc(cancelled) + '</b> is saved — we’ll email you a payment link, or you can reply to your confirmation email.', false);
+      return true;
+    }
+    if (!ret || !no) return false;
+    var pend = {}; try { pend = JSON.parse(sessionStorage.getItem('cla_pending') || '{}'); } catch (e) { /* ignore */ }
+    showDone(pend.first, no, pend.email, 'Confirming your payment for order <b>' + esc(no) + '</b>…', false);
+    if (q.get('failed')) { $('#co-done-how').innerHTML = 'We couldn’t confirm the PayPal payment for order <b>' + esc(no) + '</b>. If money left your account, don’t worry — we’ll match it up and email you. Otherwise we’ll send a payment link.'; return true; }
+    var tries = 0;
+    (function poll() {
+      fetch('api/?r=pay/confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: no }) }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) throw new Error(j.error);
+        $('#co-done-name').textContent = j.first_name; $('#co-done-email').textContent = j.email;
+        if (j.paid) {
+          $('#co-done-how').innerHTML = 'Payment received — thank you! Your order <b>' + esc(no) + '</b> is confirmed and a receipt is on its way to your inbox.';
+          track('purchase', { order: no, value: j.total }); sessionStorage.removeItem('cla_pending');
+        } else if (++tries < 4) setTimeout(poll, 2500);
+        else $('#co-done-how').innerHTML = 'Your order <b>' + esc(no) + '</b> is saved. We’re still waiting for the payment to be confirmed and will email you as soon as it is.';
+      }).catch(function () { $('#co-done-how').innerHTML = 'Your order <b>' + esc(no) + '</b> is saved. We’ll email you as soon as the payment is confirmed.'; });
+    })();
+    return true;
+  }
+
   function initCheckout() {
+    if (checkoutReturn()) return;
     var cart = readCart(), mailHref = '';
     if (!cart.length) { $('#co-main').classList.add('hidden'); $('#co-empty').classList.remove('hidden'); return; }
     var sub = cart.reduce(function (s, x) { return s + x.price * x.qty; }, 0);
@@ -533,7 +623,28 @@
       var total = money(sub + (sc || 0)) + (sc == null ? ' + shipping' : '');
       $('#co-total').textContent = total; $('#co-btn-total').textContent = total;
     }
-    $('#co-country').addEventListener('change', draw); draw();
+    var METHODS = (CFG.payments || []).slice(), LABELS = {
+      stripe: ['Credit or debit card', 'Secure checkout by Stripe. Visa, Mastercard, Amex, Apple Pay and Google Pay.'],
+      square: ['Credit or debit card', 'Secure checkout by Square.'],
+      paypal: ['PayPal', 'Pay with your PayPal account or card through PayPal.'],
+      later: ['Pay later', CFG.payLaterText ? String(CFG.payLaterText).split('\n')[0].slice(0, 160) : 'Place your order now and we’ll email you how to pay.']
+    };
+    if (METHODS.indexOf('stripe') !== -1 && METHODS.indexOf('square') !== -1) { LABELS.stripe[0] += ' (Stripe)'; LABELS.square[0] += ' (Square)'; }
+    function method() { var c = $('input[name=co-pm]:checked'); return c ? c.value : (METHODS.length ? METHODS[0] : 'email'); }
+    function payUI() {
+      var m = method(), online = /stripe|square|paypal/.test(m), sc = shipCost();
+      $$('input[name=co-pm]').forEach(function (i) { var off = /stripe|square|paypal/.test(i.value) && sc == null; i.disabled = off; i.closest('label').classList.toggle('disabled', off); });
+      if (online && sc == null && METHODS.indexOf('later') !== -1) { $('input[name=co-pm][value=later]').checked = true; return payUI(); }
+      $('#co-btn-label').textContent = online ? 'Continue to payment' : 'Place Order';
+      $('#co-small').textContent = online ? 'You’ll be taken to a secure payment page to finish. We never see or store your card details.' : m === 'later' ? 'No payment is taken now. We’ll email you the payment details.' : 'No payment is taken now — we email you a secure payment link after confirming your order.';
+    }
+    if (METHODS.length) {
+      $('#co-methods').innerHTML = METHODS.map(function (m, i) { return '<label class="co-radio"><input type="radio" name="co-pm" value="' + m + '"' + (i === 0 ? ' checked' : '') + '><span><b>' + LABELS[m][0] + '</b><small>' + esc(LABELS[m][1]) + '</small></span></label>'; }).join('') +
+        (CFG.payLaterText && METHODS.indexOf('later') !== -1 ? '<p class="co-hint hidden" id="co-later-text">' + esc(CFG.payLaterText).replace(/\n/g, '<br>') + '</p>' : '');
+      $('#co-methods').classList.remove('hidden'); $('#co-pay-info').classList.add('hidden');
+      $('#co-methods').addEventListener('change', function () { payUI(); var lt = $('#co-later-text'); if (lt) lt.classList.toggle('hidden', method() !== 'later'); });
+    }
+    $('#co-country').addEventListener('change', function () { draw(); if (METHODS.length) payUI(); }); draw(); if (METHODS.length) payUI();
     function v(id) { return $('#' + id).value.trim(); }
     $('#co-form').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -551,11 +662,11 @@
         'Items:'].concat(cart.map(function (x) { return '- ' + x.qty + ' x ' + x.name + ' (' + x.colorName + ')' + (x.text ? ' — engraving: "' + x.text + '"' : '') + ' — ' + money(x.price * x.qty); }))
         .concat(['', 'Subtotal: ' + money(sub), 'Shipping: ' + (sc === 0 ? 'Free' : sc == null ? 'To be quoted' : money(sc)), 'Total: ' + money(sub + (sc || 0)) + (sc == null ? ' + shipping' : ''),
           v('co-notes') ? '\nNotes: ' + v('co-notes') : '', $('#co-news').checked ? 'Newsletter: yes' : '', '', 'Please send me the secure payment link for this order.']);
-      mailHref = 'mailto:sales@customleatherapron.com?subject=' + encodeURIComponent('Order ' + id + ' — ' + v('co-first') + ' ' + v('co-last')) + '&body=' + encodeURIComponent(lines.join('\n'));
+      mailHref = 'mailto:' + CONTACT.email + '?subject=' + encodeURIComponent('Order ' + id + ' — ' + v('co-first') + ' ' + v('co-last')) + '&body=' + encodeURIComponent(lines.join('\n'));
       var order = { order_no: id, email: v('co-email'), phone: v('co-phone') || null, first_name: v('co-first'), last_name: v('co-last'), company: v('co-company') || null,
         address1: v('co-addr1'), address2: v('co-addr2') || null, city: v('co-city'), state: v('co-state') || null, zip: v('co-zip'), country: $('#co-country').value,
         items: cart.map(function (x) { return { id: x.id, name: x.name, color: x.colorName, engraving: x.text || '', qty: x.qty, price: x.price, photo: x.photo || '' }; }),
-        subtotal: +sub.toFixed(2), shipping: sc == null ? null : sc, total: +(sub + (sc || 0)).toFixed(2), notes: v('co-notes') || null, newsletter: $('#co-news').checked };
+        subtotal: +sub.toFixed(2), shipping: sc == null ? null : sc, total: +(sub + (sc || 0)).toFixed(2), notes: v('co-notes') || null, newsletter: $('#co-news').checked, payment_method: method(), website: ($('#co-website') || {}).value || '' };
       var btn = this.querySelector('button[type=submit]'); btn.disabled = true;
       function finish(viaEmail) {
         btn.disabled = false;
@@ -568,7 +679,17 @@
         writeCart([]);
       }
       var db = window.CLADB;
-      if (db && db.live) db.submitOrder(order).then(function (r) { if (r && r.order_no) id = r.order_no; finish(false); }, function (x) {
+      if (db && db.live) db.submitOrder(order).then(function (r) {
+        if (r && r.order_no) id = r.order_no;
+        if (r.redirect) {
+          try { sessionStorage.setItem('cla_pending', JSON.stringify({ order: id, first: v('co-first'), email: v('co-email') })); } catch (e) { /* ignore */ }
+          writeCart([]); location.href = r.redirect; return;
+        }
+        track('lead', { order: id, value: r.total });
+        finish(false);
+        if (r.payment_error) $('#co-done-how').innerHTML = 'We\'ve received your order <b>' + esc(id) + '</b>. ' + esc(r.payment_error);
+        else if (r.payment_method === 'later') $('#co-done-how').innerHTML = 'We\'ve received your order <b>' + esc(id) + '</b>. ' + (CFG.payLaterText ? esc(CFG.payLaterText).replace(/\n/g, '<br>') : 'We\'ll email you the payment details.');
+      }, function (x) {
         if (x.status && x.status < 500 && x.status !== 429) { btn.disabled = false; err.textContent = x.message; err.classList.remove('hidden'); err.scrollIntoView({ block: 'center' }); return; }
         location.href = mailHref; finish(true);
       });
@@ -595,7 +716,31 @@
   // expose for the AI page
   window.CLA = { apronSVG: apron, addToCart: addToCart, icon: icon, money: money, esc: esc, products: PRODUCTS, colors: COLORS };
 
+  function geoGate() {
+    var page = document.body.getAttribute('data-page');
+    if (!(CFG.blocked || []).length || page === 'admin' || !window.CLADB || !window.CLADB.live) return;
+    var apply = function (blocked) {
+      if (!blocked) return;
+      document.body.innerHTML = '<main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Inter,system-ui,sans-serif;background:#16120F;color:#F4EFE8">' +
+        '<div style="max-width:480px"><img src="assets/img/logo-light.webp" alt="Custom Leather Apron" style="height:64px;width:auto;margin-bottom:24px"><h1 style="font-size:24px;margin:0 0 10px">Sorry, our store isn’t available in your region</h1>' +
+        '<p style="color:#CFC3B4;margin:0">If you think this is a mistake, email us at <a style="color:#E0A372" href="mailto:' + esc(CONTACT.email) + '">' + esc(CONTACT.email) + '</a>.</p></div></main>';
+    };
+    var cached = null; try { cached = sessionStorage.getItem('cla_geo'); } catch (e) { /* ignore */ }
+    if (cached !== null) { apply(cached === '1'); return; }
+    fetch('api/?r=geo').then(function (r) { return r.json(); }).then(function (j) { try { sessionStorage.setItem('cla_geo', j.blocked ? '1' : '0'); } catch (e) { /* ignore */ } apply(!!j.blocked); }, function () { /* allow on error */ });
+  }
+  function contactExtras() {
+    var cards = $('.contact-cards'); if (!cards) return;
+    if (CONTACT.phoneHours) { var c1 = cards.querySelector('a[href^="tel:"] span'); if (c1) c1.insertAdjacentHTML('beforeend', '<br><small>' + esc(CONTACT.phoneHours) + '</small>'); }
+    if (CONTACT.emailHours) { var c2 = cards.querySelector('a[href^="mailto:"] span'); if (c2) c2.insertAdjacentHTML('beforeend', '<br><small>' + esc(CONTACT.emailHours) + '</small>'); }
+    if (CONTACT.whatsapp) {
+      cards.insertAdjacentHTML('beforeend', '<a class="ccard" href="https://wa.me/' + String(CONTACT.whatsapp).replace(/\D/g, '') + '" target="_blank" rel="noopener"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#8E4B22" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.6-4.7A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c.3 1.8 2.6 4.3 4.5 4.8l1.2-1.2 2 1-.5 1.6c-3.4.4-7.6-3.6-7.7-7l1.6-.6 1 2z"/></svg><b>WhatsApp</b><span>' + esc(CONTACT.whatsapp) + '</span></a>');
+      cards.classList.add('five');
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    geoGate();
     renderHeader(); renderFooter(); updateBadge();
     var page = document.body.getAttribute('data-page');
     if (page === 'home') { initHome(); initPersonalize(); }
@@ -603,7 +748,7 @@
     if (page === 'shop') initShop();
     if (page === 'customize') initProduct();
     if (page === 'cart') initCart();
-    if (page === 'contact') initContact();
+    if (page === 'contact') { initContact(); contactExtras(); }
     if (page === 'checkout') initCheckout();
     if (page === 'policy') initPolicy();
   });

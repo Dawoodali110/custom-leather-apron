@@ -12,8 +12,9 @@ set_exception_handler(function (Throwable $e) {
 $route = preg_replace('/[^a-z_\/]/', '', (string)($_GET['r'] ?? ''));
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($method !== 'GET' && $method !== 'POST') fail('Method not allowed', 405);
-if ($method === 'POST' && stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') === false) fail('Expected JSON', 415);
-$in = $method === 'POST' ? body() : [];
+$multipart = in_array($route, ['admin/upload'], true);
+if ($method === 'POST' && !$multipart && stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') === false) fail('Expected JSON', 415);
+$in = $method === 'POST' && !$multipart ? body() : [];
 
 switch ("$method $route") {
 
@@ -23,9 +24,17 @@ case 'GET health':
     db();
     out(['ok' => true, 'php' => PHP_VERSION]);
 
+case 'GET geo':
+    out(['ok' => true, 'blocked' => country_blocked()]);
+
 case 'POST order': {
     if (!empty($in['website'])) out(['ok' => true, 'order_no' => 'CLA-' . strtoupper(bin2hex(random_bytes(3)))]); // honeypot
     limit('order', 6, 3600);
+    if (country_blocked()) fail('Sorry, we can’t take orders from your country right now. Please contact us.', 403);
+    $pm = s1($in['payment_method'] ?? '', 20);
+    $methods = payment_methods();
+    if ($pm === '' || $pm === 'email') $pm = $methods ? 'later' : 'email';
+    if ($pm !== 'email' && !in_array($pm, $methods, true)) fail('That payment method is not available. Please choose another.');
     $f = [
         'email' => s1($in['email'] ?? '', 160), 'phone' => s1($in['phone'] ?? '', 40),
         'first_name' => s1($in['first_name'] ?? '', 80), 'last_name' => s1($in['last_name'] ?? '', 80), 'company' => s1($in['company'] ?? '', 120),
@@ -38,7 +47,7 @@ case 'POST order': {
     $items = []; $sub = 0.0;
     foreach (array_slice(is_array($in['items'] ?? null) ? $in['items'] : [], 0, 30) as $it) {
         $id = s1($it['id'] ?? '', 40);
-        $base = PRICES[$id] ?? (str_starts_with($id, 'ai-') ? CUSTOM_BASE_PRICE : null);
+        $base = unit_price($id);
         if ($base === null) fail('One of the items in your cart needs a quote. Please contact us to order it.');
         $eng = s1($it['engraving'] ?? '', 60);
         $qty = max(1, min(50, (int)($it['qty'] ?? 1)));
@@ -51,18 +60,21 @@ case 'POST order': {
     if (!$items) fail('Your cart is empty.');
     $ship = shipping_for($sub, $f['country']);
     $total = $sub + ($ship ?? 0);
+    $online = in_array($pm, ['stripe', 'square', 'paypal'], true);
+    if ($online && $ship === null) fail('Shipping to your country needs a quote, so online payment isn’t available yet. Choose “Pay later” and we’ll email you the total.');
     $no = s1($in['order_no'] ?? '', 24);
     if (!preg_match('/^CLA-\d{6}-[A-Z0-9]{4}$/', $no)) $no = 'CLA-' . gmdate('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 4));
     $exists = db()->prepare('SELECT 1 FROM orders WHERE order_no=?');
     $exists->execute([$no]);
     if ($exists->fetchColumn()) $no = 'CLA-' . gmdate('ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 4));
-    $st = db()->prepare('INSERT INTO orders(order_no,created_at,status,email,phone,first_name,last_name,company,address1,address2,city,state,zip,country,items,subtotal,shipping,total,notes,newsletter,ip)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
-    $st->execute([$no, now(), 'new', $f['email'], nul($f['phone']), $f['first_name'], $f['last_name'], nul($f['company']), $f['address1'], nul($f['address2']),
+    $st = db()->prepare('INSERT INTO orders(order_no,created_at,status,email,phone,first_name,last_name,company,address1,address2,city,state,zip,country,items,subtotal,shipping,total,notes,newsletter,ip,payment_method,payment_status)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    $st->execute([$no, now(), $online || $pm === 'later' ? 'awaiting_payment' : 'new', $f['email'], nul($f['phone']), $f['first_name'], $f['last_name'], nul($f['company']), $f['address1'], nul($f['address2']),
         $f['city'], nul($f['state']), $f['zip'], $f['country'], json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), round($sub, 2), $ship, round($total, 2),
-        nul($f['notes']), !empty($in['newsletter']) ? 1 : 0, client_ip()]);
+        nul($f['notes']), !empty($in['newsletter']) ? 1 : 0, client_ip(), $pm, $online ? 'pending' : 'unpaid']);
     $oid = (int)db()->lastInsertId();
-    order_event($oid, 'created', 'Order placed on the website');
+    $pmLabel = ['stripe' => 'card (Stripe)', 'square' => 'card (Square)', 'paypal' => 'PayPal', 'later' => 'pay later', 'email' => 'payment link by email'][$pm];
+    order_event($oid, 'created', 'Order placed on the website · payment: ' . $pmLabel);
     if (!empty($in['newsletter'])) db()->prepare('INSERT OR IGNORE INTO subscribers(created_at,email,source) VALUES(?,?,?)')->execute([now(), $f['email'], 'checkout']);
 
     $cfg = settings();
@@ -80,10 +92,103 @@ case 'POST order': {
     if ($cfg['customer_confirmation'] === '1') {
         $ok = send_mail($f['email'], "We've received your order $no",
             "Hi " . $f['first_name'] . ",\n\nThank you for your order with " . $cfg['store_name'] . ". Here's what we received:\n\n$summary\n\nShipping to:\n$addr\n\n" .
-            $cfg['payment_instructions'] . "\n\nNothing has been charged yet. If anything above needs changing, just reply to this email.\n\n" . $cfg['store_name'] . "\n" . $cfg['reply_to']);
+            ($pm === 'later' && $cfg['paylater_text'] ? $cfg['paylater_text'] : ($online ? "If you didn't finish paying online, just reply to this email and we'll send you a payment link." : $cfg['payment_instructions'])) . "\n\n" . ($online ? '' : 'Nothing has been charged yet. ') . "If anything above needs changing, just reply to this email.\n\n" . $cfg['store_name'] . "\n" . $cfg['reply_to']);
         order_event($oid, 'email', $ok ? 'Order confirmation sent to customer' : 'Order confirmation email failed');
     }
-    out(['ok' => true, 'order_no' => $no, 'subtotal' => round($sub, 2), 'shipping' => $ship, 'total' => round($total, 2)]);
+    alert_webhook("🛒 New order $no — $totTxt — " . $f['first_name'] . ' ' . $f['last_name'] . " ($pmLabel)");
+    $res = ['ok' => true, 'order_no' => $no, 'subtotal' => round($sub, 2), 'shipping' => $ship, 'total' => round($total, 2), 'payment_method' => $pm];
+    if ($online) {
+        $pay = start_payment($pm, order_by('id', (string)$oid));
+        if (!empty($pay['url'])) $res['redirect'] = $pay['url'];
+        else { $res['payment_error'] = 'We saved your order, but the payment page could not be opened. We’ll email you a payment link.'; order_event($oid, 'payment', 'Could not start ' . $pmLabel . ' payment: ' . ($pay['error'] ?? '')); }
+    }
+    out($res);
+}
+
+case 'POST pay/confirm': {
+    limit('pay_confirm', 30, 600);
+    $o = order_by('order_no', s1($in['order'] ?? '', 30));
+    if (!$o) fail('Order not found', 404);
+    $paid = check_payment($o);
+    out(['ok' => true, 'paid' => $paid, 'order_no' => $o['order_no'], 'total' => $o['total'], 'first_name' => $o['first_name'], 'email' => $o['email'], 'method' => $o['payment_method']]);
+}
+
+case 'GET pay/paypal_return': {
+    $o = order_by('order_no', s1($_GET['order'] ?? '', 30));
+    $ok = $o && $o['payment_method'] === 'paypal' && hash_equals((string)$o['payment_ref'], s1($_GET['token'] ?? '', 60)) && check_payment($o, 'capture');
+    header('Location: ' . site_url() . '/checkout.html?return=paypal&order=' . rawurlencode($o['order_no'] ?? '') . ($ok ? '' : '&failed=1'), true, 302);
+    exit;
+}
+
+case 'POST stripe/webhook': {
+    $raw = (string)file_get_contents('php://input');
+    $secret = setting('stripe_webhook_secret');
+    if ($secret !== '') {
+        $sig = []; foreach (explode(',', (string)($_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '')) as $kv) { [$k, $v] = array_pad(explode('=', $kv, 2), 2, ''); $sig[$k][] = $v; }
+        $t = $sig['t'][0] ?? ''; $good = false;
+        foreach ($sig['v1'] ?? [] as $v) if (hash_equals(hash_hmac('sha256', "$t.$raw", $secret), $v)) $good = true;
+        if (!$good || abs(time() - (int)$t) > 600) fail('Bad signature', 400);
+    }
+    $ev = json_decode($raw, true);
+    if (($ev['type'] ?? '') === 'checkout.session.completed') {
+        $o = order_by('order_no', (string)($ev['data']['object']['client_reference_id'] ?? ''));
+        if ($o) check_payment($o); // re-checks with Stripe, so a forged event can't mark an order paid
+    }
+    out(['ok' => true]);
+}
+
+case 'POST square/webhook': {
+    $raw = (string)file_get_contents('php://input');
+    $key = setting('square_webhook_key');
+    if ($key !== '') {
+        $expect = base64_encode(hash_hmac('sha256', site_url() . '/api/?r=square/webhook' . $raw, $key, true));
+        if (!hash_equals($expect, (string)($_SERVER['HTTP_X_SQUARE_HMACSHA256_SIGNATURE'] ?? ''))) fail('Bad signature', 400);
+    }
+    $ev = json_decode($raw, true);
+    $pay = $ev['data']['object']['payment'] ?? [];
+    if (($pay['status'] ?? '') === 'COMPLETED' && !empty($pay['order_id'])) {
+        $o = order_by('payment_ref', (string)$pay['order_id']);
+        if ($o) check_payment($o);
+    }
+    out(['ok' => true]);
+}
+
+case 'POST ai/preview': {
+    $cfg = settings();
+    if ($cfg['ai_enabled'] !== '1' || $cfg['openai_key'] === '') fail('AI previews are switched off.', 403);
+    $perVisitor = max(1, (int)($cfg['ai_per_visitor'] ?: 4)); $perDay = max(1, (int)($cfg['ai_per_day'] ?: 100));
+    if (hits('ai', 86400) >= $perVisitor) fail("You've used today's $perVisitor free AI previews. Please come back tomorrow, or adjust the design with the options.", 429);
+    if (hits_all('ai', 86400) >= $perDay) fail('AI previews are busy today. Please try again tomorrow.', 429);
+    $color = preg_replace('/[^a-z]/', '', strtolower(s1($in['color'] ?? 'cognac', 20))) ?: 'cognac';
+    $prompt = s1($in['prompt'] ?? '', 500);
+    $logo = (string)($in['image'] ?? '');
+    $p = "Professional e-commerce product photo of a full-grain $color leather crossback apron with solid brass hardware, waxed stitching and a riveted leather chest patch, front view on a plain warm light-grey studio background, soft lighting, realistic leather texture.";
+    if ($prompt !== '') $p .= " Customer request: $prompt.";
+    $files = [];
+    if ($logo !== '') {
+        if (!preg_match('#^data:image/(png|jpe?g|webp);base64,(.+)$#', $logo, $m)) fail('Please upload a PNG, JPG or WEBP image.');
+        $bin = base64_decode($m[2], true);
+        if ($bin === false || strlen($bin) > 4 * 1024 * 1024 || !@getimagesizefromstring($bin)) fail('That image could not be read. Please use a PNG or JPG under 4 MB.');
+        $tmp = tempnam(sys_get_temp_dir(), 'cla'); file_put_contents($tmp, $bin);
+        $files[] = new CURLFile($tmp, 'image/' . ($m[1] === 'jpg' ? 'jpeg' : $m[1]), 'logo.' . $m[1]);
+        $p .= ' Engrave the logo or artwork from the provided image onto the chest patch as a deep debossed/branded mark in the leather, keeping its shapes and any text exactly as in the image.';
+    }
+    hit('ai');
+    $model = $cfg['ai_model'] ?: 'gpt-image-1';
+    if ($files) {
+        $body = ['model' => $model, 'prompt' => $p, 'size' => '1024x1536', 'image[]' => $files[0]];
+        $r = http('POST', 'https://api.openai.com/v1/images/edits', ['Authorization: Bearer ' . $cfg['openai_key']], $body, 150);
+        @unlink($tmp);
+    } else {
+        $r = http('POST', 'https://api.openai.com/v1/images/generations', ['Authorization: Bearer ' . $cfg['openai_key'], 'Content-Type: application/json'], json_encode(['model' => $model, 'prompt' => $p, 'size' => '1024x1536', 'n' => 1]), 150);
+    }
+    $b64 = $r['json']['data'][0]['b64_json'] ?? '';
+    if ($b64 === '') {
+        error_log('[cla] openai: ' . substr($r['body'] ?: $r['error'], 0, 400));
+        save_setting('last_ai_error', gmdate('Y-m-d H:i') . ' UTC: ' . substr($r['json']['error']['message'] ?? $r['error'] ?: 'HTTP ' . $r['status'], 0, 300));
+        fail('The AI preview could not be created right now. Please try again in a moment.', 502);
+    }
+    out(['ok' => true, 'image' => 'data:image/png;base64,' . $b64, 'left' => max(0, $perVisitor - hits('ai', 86400))]);
 }
 
 case 'POST message': {
@@ -170,13 +275,14 @@ case 'POST admin/password': {
 
 case 'GET admin/data': {
     $a = require_admin(false);
+    publish_if_needed();
     $orders = array_map('decode_order', db()->query('SELECT * FROM orders ORDER BY created_at DESC, id DESC')->fetchAll());
     $events = db()->query('SELECT id, order_id, created_at, actor, type, message FROM order_events ORDER BY created_at ASC, id ASC')->fetchAll();
     $messages = array_map(function ($m) { unset($m['ip']); $m['replies'] = $m['replies'] ? json_decode($m['replies'], true) : []; return $m; },
         db()->query('SELECT * FROM messages ORDER BY created_at DESC, id DESC')->fetchAll());
     $subs = db()->query('SELECT * FROM subscribers ORDER BY created_at DESC')->fetchAll();
     $admins = db()->query('SELECT id, email, name, created_at, last_login FROM admins ORDER BY id')->fetchAll();
-    out(['ok' => true, 'me' => $a, 'orders' => $orders, 'events' => $events, 'messages' => $messages, 'subscribers' => $subs, 'admins' => $admins, 'settings' => settings(), 'server_time' => now()]);
+    out(['ok' => true, 'me' => $a, 'orders' => $orders, 'events' => $events, 'messages' => $messages, 'subscribers' => $subs, 'admins' => $admins, 'settings' => admin_settings(), 'server_time' => now(), 'catalog' => CATALOG]);
 }
 
 case 'POST admin/order/update': {
@@ -265,7 +371,7 @@ case 'POST admin/email': {
         db()->prepare("UPDATE messages SET replies=?, status=CASE WHEN status='new' THEN 'replied' ELSE status END, updated_at=? WHERE id=?")
             ->execute([json_encode($r, JSON_UNESCAPED_UNICODE), now(), (int)$in['message_id']]);
     }
-    if (!$ok) fail('The server could not send this email. Check the sender address in Settings.', 502);
+    if (!$ok) fail('The email could not be sent. ' . $GLOBALS['MAIL_ERROR'], 502);
     out(['ok' => true]);
 }
 
@@ -298,14 +404,30 @@ case 'POST admin/subscriber/delete':
 
 case 'POST admin/settings': {
     require_admin();
-    foreach (['store_name' => 80, 'notify_email' => 160, 'from_email' => 160, 'reply_to' => 160, 'payment_instructions' => 1000] as $k => $max) {
-        if (!array_key_exists($k, $in)) continue;
-        $v = $k === 'payment_instructions' ? s($in[$k], $max) : s1($in[$k], $max);
-        if (in_array($k, ['notify_email', 'from_email', 'reply_to'], true) && !valid_email($v)) fail('Check the email addresses.');
-        save_setting($k, $v);
-    }
-    foreach (['notify_orders', 'notify_messages', 'customer_confirmation'] as $k) if (array_key_exists($k, $in)) save_setting($k, $in[$k] ? '1' : '0');
-    out(['ok' => true, 'settings' => settings()]);
+    $bad = update_settings($in);
+    $pub = publish();
+    out(['ok' => true, 'invalid' => $bad, 'published' => $pub, 'settings' => admin_settings()]);
+}
+
+case 'POST admin/publish':
+    require_admin();
+    out(['ok' => true, 'published' => publish()]);
+
+case 'POST admin/upload': {
+    require_admin();
+    $f = $_FILES['file'] ?? null;
+    if (!$f || $f['error'] !== UPLOAD_ERR_OK) fail('Upload failed. Please try a smaller image (max 8 MB).');
+    if ($f['size'] > 8 * 1024 * 1024) fail('Please use an image under 8 MB.');
+    $info = @getimagesize($f['tmp_name']);
+    $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'][$info['mime'] ?? ''] ?? null;
+    if (!$ext) fail('Please upload a JPG, PNG, WEBP or GIF image.');
+    $dir = web_root() . '/uploads';
+    if (!is_dir($dir)) @mkdir($dir, 0755);
+    if (!is_file("$dir/.htaccess")) @file_put_contents("$dir/.htaccess", "Options -Indexes\n<FilesMatch \"\\.(php|phtml|phar|pl|py|cgi|sh)$\">\n  Require all denied\n</FilesMatch>\n");
+    $name = gmdate('Ym') . '-' . bin2hex(random_bytes(6)) . '.' . $ext;
+    if (!move_uploaded_file($f['tmp_name'], "$dir/$name")) fail('Could not save the image on the server.', 500);
+    @chmod("$dir/$name", 0644);
+    out(['ok' => true, 'path' => "uploads/$name", 'width' => $info[0], 'height' => $info[1]]);
 }
 
 case 'POST admin/test_email': {
@@ -313,7 +435,7 @@ case 'POST admin/test_email': {
     limit('admin_email', 120, 3600);
     $cfg = settings();
     $ok = send_mail($cfg['notify_email'], 'Test email from your store dashboard', "This is a test from the " . $cfg['store_name'] . " dashboard.\n\nIf you're reading this, new order and message alerts will reach this inbox.\n\nSent by " . ($a['name'] ?: $a['email']) . '.');
-    $ok ? out(['ok' => true]) : fail('The server could not send the test email.', 502);
+    $ok ? out(['ok' => true, 'to' => $cfg['notify_email'], 'via' => $cfg['smtp_host'] ?: 'server mail']) : fail('Test email failed. ' . $GLOBALS['MAIL_ERROR'], 502);
 }
 
 case 'POST admin/admins/add': {

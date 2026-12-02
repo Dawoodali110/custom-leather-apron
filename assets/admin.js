@@ -673,46 +673,173 @@
   }
 
   /* ================= settings ================= */
-  function vSettings(sec) {
-    sec = sec || 'store';
-    var st = S.settings, tabs = [['store', 'Store & emails'], ['account', 'Your account'], ['team', 'Team'], ['data', 'Data & backup']];
-    var body = '';
-    if (sec === 'store') body =
-      '<div class="card"><div class="card-h"><h2>Store details</h2></div><div class="card-b stack">' +
-        '<label class="field">Store name<input id="s-name" value="' + esc(st.store_name) + '"></label>' +
-        '<div class="grid2"><label class="field">Send alerts to<input id="s-notify" type="email" value="' + esc(st.notify_email) + '"><small>New orders and messages are emailed here.</small></label>' +
-        '<label class="field">Customer replies go to<input id="s-reply" type="email" value="' + esc(st.reply_to) + '"><small>The Reply-To on emails you send.</small></label></div>' +
-        '<label class="field">Send emails from<input id="s-from" type="email" value="' + esc(st.from_email) + '"><small>Use an address on your store’s domain so emails don’t land in spam.</small></label>' +
-      '</div></div>' +
-      '<div class="card"><div class="card-h"><h2>Notifications</h2></div><div class="card-b stack">' +
-        '<label class="check"><input type="checkbox" id="s-no"' + (st.notify_orders === '1' ? ' checked' : '') + '><span>Email me when a new order comes in</span></label>' +
-        '<label class="check"><input type="checkbox" id="s-nm"' + (st.notify_messages === '1' ? ' checked' : '') + '><span>Email me when someone sends a message</span></label>' +
-        '<label class="check"><input type="checkbox" id="s-cc"' + (st.customer_confirmation === '1' ? ' checked' : '') + '><span>Send customers an order confirmation<small>Lists their items and totals, and explains how payment works.</small></span></label>' +
-        '<label class="field">Payment note in the confirmation<textarea id="s-pay" rows="3">' + esc(st.payment_instructions) + '</textarea></label>' +
-      '</div><div class="card-f"><button class="btn" id="s-test">Send test email</button><button class="btn primary" id="s-save">Save settings</button></div></div>';
-    if (sec === 'account') body =
-      '<div class="card"><div class="card-h"><h2>Your account</h2></div><div class="card-b"><dl class="kv"><dt>Name</dt><dd>' + esc(S.me.name || '—') + '</dd><dt>Email</dt><dd>' + esc(S.me.email) + '</dd><dt>Last sign-in</dt><dd>' + (S.me.last_login ? fmtDate(S.me.last_login, true) : '—') + '</dd></dl></div></div>' +
+  var SET_TABS = [['site', 'Website & SEO'], ['ads', 'Ads & Merchant'], ['store', 'Storefront'], ['contact', 'Contact details'], ['pay', 'Payments'], ['email', 'Email'], ['ai', 'AI Studio'], ['alerts', 'Alerts & reviews'], ['account', 'Your account'], ['team', 'Team'], ['data', 'Data & backup']];
+  // field helpers: each returns HTML with data-k="<setting key>" so saving can collect them generically
+  function fText(k, label, help, o) {
+    o = o || {}; var v = S.settings[k] == null ? '' : S.settings[k];
+    return '<label class="field">' + label + (o.area ? '<textarea data-k="' + k + '" rows="' + (o.rows || 3) + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + '>' + esc(v) + '</textarea>'
+      : '<input data-k="' + k + '" type="' + (o.type || 'text') + '" value="' + esc(v) + '"' + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + ' autocomplete="off" spellcheck="false">') + (help ? '<small>' + help + '</small>' : '') + '</label>';
+  }
+  function fSecret(k, label, help) {
+    var saved = S.settings._secrets && S.settings._secrets[k];
+    return '<label class="field"><span class="lbl-row">' + label + (saved ? '<span class="badge s-paid plain">Saved</span>' : '<span class="badge plain">Not set</span>') + '</span>' +
+      '<input data-k="' + k + '" type="password" autocomplete="new-password" spellcheck="false" placeholder="' + (saved ? 'Saved — type a new one to replace it' : 'Paste it here') + '">' + (help ? '<small>' + help + '</small>' : '') + '</label>';
+  }
+  function fCheck(k, label, help) { return '<label class="check"><input type="checkbox" data-k="' + k + '"' + (S.settings[k] === '1' ? ' checked' : '') + '><span>' + label + (help ? '<small>' + help + '</small>' : '') + '</span></label>'; }
+  function fMode(k, label) { var v = S.settings[k] || 'live'; return '<label class="field">' + label + '<select data-k="' + k + '"><option value="live"' + (v === 'live' ? ' selected' : '') + '>Live (real payments)</option><option value="sandbox"' + (v === 'sandbox' ? ' selected' : '') + '>Sandbox (testing)</option></select></label>'; }
+  function imgSrc(v) { return v ? (/^https?:/.test(v) ? v : v) : ''; }
+  function fImage(k, label, help, val) {
+    var v = val != null ? val : (S.settings[k] || '');
+    return '<div class="field img-field" data-img="' + esc(k) + '"><span>' + label + '</span><div class="img-row"><div class="img-prev">' + (v ? '<img src="' + esc(imgSrc(v)) + '" alt="">' : '<span>No image</span>') + '</div>' +
+      '<div class="img-act"><input type="hidden" data-k="' + esc(k) + '" value="' + esc(v) + '"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>' +
+      '<button type="button" class="btn sm" data-pick>Choose image</button> <button type="button" class="btn sm ghost" data-clear' + (v ? '' : ' disabled') + '>Clear</button>' + (help ? '<small>' + help + '</small>' : '') + '</div></div></div>';
+  }
+  function card(title, inner, foot, intro) { return '<div class="card"><div class="card-h"><h2>' + title + '</h2></div><div class="card-b stack">' + (intro ? '<p class="muted" style="margin:0;font-size:13.5px">' + intro + '</p>' : '') + inner + '</div>' + (foot ? '<div class="card-f">' + foot + '</div>' : '') + '</div>'; }
+  function copyRow(label, val) { return '<div class="field"><span>' + label + '</span><div class="copy-row"><input class="input" readonly value="' + esc(val) + '"><button type="button" class="btn sm" data-copy="' + esc(val) + '">Copy</button></div></div>'; }
+  var SAVE = '<button class="btn primary" data-save>Save settings</button>';
+  function siteBase() { return (S.settings.site_url || location.origin).replace(/\/$/, ''); }
+
+  function setBody(sec) {
+    var st = S.settings, base = siteBase();
+    if (sec === 'site') return card('Website', fText('site_url', 'Website address', 'Used in Google, social sharing, the sitemap and the Merchant feed. Example: https://customleatherapron.us', { type: 'url' }) +
+        fText('blocked_countries', 'Block countries', 'Two-letter codes separated by commas, e.g. <code>CN, RU</code>. Visitors from these countries see a “not available” page. This dashboard is never blocked. People using a VPN can get around it.', { ph: 'CN, RU' }) +
+        fImage('social_image', 'Social sharing image', 'Shown when your site is shared on Facebook, WhatsApp, X, etc. Best size 1200 × 630.'), SAVE) +
+      card('Search engines & analytics', '<div class="grid2">' + fText('gsc_code', 'Google Search Console code', 'Only the code from the HTML tag (content="…"), not the whole tag.') + fText('bing_code', 'Bing Webmaster code', 'The content value of the msvalidate.01 tag.') + '</div>' +
+        '<div class="grid2">' + fText('ga4_id', 'Google Analytics 4 ID', 'Looks like G-XXXXXXXXXX.', { ph: 'G-' }) + fText('gtm_id', 'Google Tag Manager ID', 'Looks like GTM-XXXXXXX. Optional.', { ph: 'GTM-' }) + '</div>' +
+        fText('social_links', 'Social media pages', 'One full link per line (Instagram, Facebook, TikTok, YouTube, Pinterest…). They appear in the footer and tell Google these pages are yours.', { area: 1, rows: 4, ph: 'https://instagram.com/yourpage' }) +
+        '<p class="muted" style="margin:0;font-size:13px">Your sitemap is at <a href="' + esc(base) + '/sitemap.xml" target="_blank" rel="noopener">' + esc(base) + '/sitemap.xml</a>. Submit it in Search Console and Bing Webmaster Tools.</p>', SAVE);
+
+    if (sec === 'ads') {
+      var feed = base + '/feeds/google-merchant.xml';
+      var chk = [[/^https:/.test(base), 'Website uses HTTPS'], [!!st.site_url, 'Website address is set'], [!!(st.contact_email && st.contact_phone), 'Email and phone shown on the site'], [!!st.contact_address, 'Business address shown on the site'], [!!st.merchant_verify, 'Merchant Center verification code saved'], [true, 'Product photos are in the feed']];
+      return card('Meta (Facebook & Instagram)', fText('meta_pixel', 'Meta Pixel ID', 'Numbers only. Tracks page views, add to cart, leads and purchases.'), SAVE) +
+        card('Google Ads', '<div class="grid2">' + fText('gads_id', 'Google Ads ID', 'Looks like AW-123456789.', { ph: 'AW-' }) + fText('gads_label', 'Conversion label', 'From the purchase conversion action (the part after the slash).') + '</div>', SAVE) +
+        card('Google Merchant Center', '<div class="grid2">' + fText('merchant_id', 'Merchant Center ID', 'Numbers only, shown top-right in Merchant Center.') + fText('merchant_verify', 'Website verification code', 'The content value of the google-site-verification tag Merchant Center gives you.') + '</div>' +
+          '<div class="note-box"><b>What to do in Merchant Center</b><ol><li>Paste your verification code above and save, then click <i>Verify</i> in Merchant Center → Business info → Website.</li><li>Go to Products → Feeds → Add feed, choose <i>Scheduled fetch</i> and paste this link:</li></ol>' + copyRow('Product feed link', feed) +
+          '<ol start="3"><li>Set the fetch to daily. Prices, photos and colours update automatically when the catalogue changes.</li></ol></div>' +
+          '<div><b style="font-size:13px">Checklist</b><ul class="checklist">' + chk.map(function (c) { return '<li class="' + (c[0] ? 'ok' : 'no') + '">' + (c[0] ? '✓' : '•') + ' ' + c[1] + '</li>'; }).join('') + '</ul></div>' +
+          '<p class="muted" style="margin:0;font-size:13px">Purchases and leads are reported to Meta, Google Analytics and Google Ads once per order, so refreshing the thank-you page won’t count twice.</p>', SAVE);
+    }
+
+    if (sec === 'store') {
+      var P = (window.CLA && window.CLA.products) || [], C = (window.CLA && window.CLA.colors) || {}, ov = {};
+      try { ov = JSON.parse(st.product_photos || '{}') || {}; } catch (e) { ov = {}; }
+      return card('Announcement bar', fText('announce_title', 'Bold headline', 'Short, e.g. “Free US shipping”.') + fText('announce_text', 'Text', 'e.g. “on orders over $99 · Hand-made in California”.') + fCheck('announce_hide', 'Hide the announcement bar'), SAVE) +
+        card('Home page banner', '<div class="grid2">' + fImage('banner_desktop', 'Desktop image', 'Wide image, about 1920 × 900.') + fImage('banner_mobile', 'Mobile image', 'Tall image, about 900 × 1200. Optional.') + '</div>' +
+          fText('banner_alt', 'Image description (alt text)', 'Describe the photo for Google and screen readers, e.g. “Brown leather apron hanging in a workshop”.'), SAVE, 'Leave both empty to keep the current banner.') +
+        card('Product photos', '<div class="photo-grid">' + P.map(function (p) {
+          return (p.colors || [p.color]).map(function (c) {
+            var key = p.id + ':' + c, def = (p.photos && p.photos[c]) || p.photo || '';
+            return '<div class="photo-item">' + fImage('pp:' + key, esc(p.name) + ' — ' + esc((C[c] && C[c].name) || c), '', ov[key] || '').replace('<span>No image</span>', def ? '<img src="' + esc(def) + '" alt="" style="opacity:.55">' : '<span>No image</span>') + '</div>';
+          }).join('');
+        }).join('') + '</div>', SAVE, 'Replace the photo shown for any product colour. Leave it empty to keep the original photo (shown faded).');
+    }
+
+    if (sec === 'contact') return card('Contact details', '<div class="grid2">' + fText('contact_email', 'Email', '', { type: 'email' }) + fText('contact_phone', 'Phone') + '</div>' +
+        fText('contact_address', 'Address', 'Shown in the footer, the contact page and to Google.') +
+        fText('whatsapp', 'WhatsApp number', 'With country code, e.g. +1 424 531 3585. Leave empty to hide.') +
+        '<div class="grid2">' + fText('phone_hours', 'Phone hours', '', { ph: 'Mon–Fri, 9am–5pm PT' }) + fText('email_hours', 'Email hours', '', { ph: 'We reply within 24 hours' }) + '</div>', SAVE, 'These update every page of the website when you save.');
+
+    if (sec === 'pay') {
+      var on = st._payments || [], names = { stripe: 'Stripe', square: 'Square', paypal: 'PayPal', later: 'Pay later' };
+      return card('Payment methods at checkout', fCheck('pay_stripe', 'Show Stripe (cards, Apple Pay, Google Pay)') + fCheck('pay_square', 'Show Square') + fCheck('pay_paypal', 'Show PayPal') + fCheck('pay_later', 'Show “Pay later” (we email a payment link)') +
+          '<p style="margin:0;font-size:13.5px"><b>Live at checkout now:</b> ' + (on.length ? on.map(function (m) { return names[m]; }).join(', ') : '<span class="muted">none — orders are placed and you send payment links by email</span>') + '</p>' +
+          '<p class="muted" style="margin:0;font-size:13px">A method only appears once it’s switched on <i>and</i> its keys are saved below.</p>' +
+          (st.last_payment_error ? '<div class="note-box err"><b>Last payment error</b><br>' + esc(st.last_payment_error) + '</div>' : ''), SAVE) +
+        card('Stripe', fSecret('stripe_secret', 'Secret key', 'Starts with sk_live_ (or sk_test_ for testing). Stripe → Developers → API keys.') + fSecret('stripe_webhook_secret', 'Webhook signing secret', 'Starts with whsec_. Optional but recommended.') +
+          copyRow('Webhook address (event: checkout.session.completed)', base + '/api/?r=stripe/webhook'), SAVE) +
+        card('Square', fSecret('square_token', 'Access token', 'Square Developer → your app → Credentials.') + '<div class="grid2">' + fText('square_location', 'Location ID') + fMode('square_mode', 'Mode') + '</div>' +
+          fSecret('square_webhook_key', 'Webhook signature key', 'Optional but recommended.') + copyRow('Webhook address (event: payment.updated)', base + '/api/?r=square/webhook'), SAVE) +
+        card('PayPal', fSecret('paypal_client_id', 'Client ID', 'PayPal Developer → Apps & Credentials.') + fSecret('paypal_secret', 'Secret') + fMode('paypal_mode', 'Mode') +
+          '<p class="muted" style="margin:0;font-size:13px">PayPal needs no webhook: the payment is captured when the customer returns to your site.</p>', SAVE) +
+        card('Pay later', fText('paylater_text', 'Instructions shown at checkout', 'e.g. “We’ll email you a secure payment link after we confirm your engraving.”', { area: 1 }) +
+          fText('payment_instructions', 'Payment note in the order confirmation email', '', { area: 1 }), SAVE);
+    }
+
+    if (sec === 'email') return card('Store emails', fText('store_name', 'Store name') +
+        '<div class="grid2">' + fText('notify_email', 'Send alerts to', 'New orders and messages are emailed here.', { type: 'email' }) + fText('reply_to', 'Customer replies go to', 'The Reply-To on emails.', { type: 'email' }) + '</div>' +
+        fText('from_email', 'Send emails from', 'Use an address on your domain (e.g. orders@customleatherapron.us) so emails don’t land in spam.', { type: 'email' }) +
+        fCheck('notify_orders', 'Email me when a new order comes in') + fCheck('notify_messages', 'Email me when someone sends a message') + fCheck('customer_confirmation', 'Send customers an order confirmation', 'Lists their items and totals, and explains how payment works.'), SAVE) +
+      card('SMTP (recommended)', '<div class="grid2">' + fText('smtp_host', 'SMTP host', '', { ph: 'mail.customleatherapron.us' }) + fText('smtp_port', 'Port', '465 (SSL) or 587 (STARTTLS).') + '</div>' +
+        '<div class="grid2">' + fText('smtp_user', 'Username', 'Usually the full email address.') + fSecret('smtp_pass', 'Password') + '</div>' +
+        '<p class="muted" style="margin:0;font-size:13px">Create the mailbox in your hosting panel (Email), then enter its details here. Without SMTP the server’s built-in mail is used, which often lands in spam.</p>',
+        '<button class="btn" data-save="test">Save and send test email</button>' + SAVE, 'Sends your store emails through a real mailbox so they reach the inbox.');
+
+    if (sec === 'ai') return card('AI Studio', fCheck('ai_enabled', 'Turn on AI previews on the “Design with AI” page', 'Visitors describe their apron (and can upload a logo) and get a realistic preview image.') +
+        fSecret('openai_key', 'OpenAI API key', 'platform.openai.com → API keys. Each preview costs about $0.04–0.19 on your OpenAI account.') +
+        fText('ai_model', 'Image model', 'Default: gpt-image-1.') +
+        '<div class="grid2">' + fText('ai_per_visitor', 'Previews per visitor per day', 'Default 4.') + fText('ai_per_day', 'Previews per day for all visitors', 'Default 100. Keeps your OpenAI bill under control.') + '</div>' +
+        '<p class="muted" style="margin:0;font-size:13px">When it’s off, or no key is saved, the page uses the free built-in designer instead.</p>', SAVE);
+
+    if (sec === 'alerts') return card('Order alerts', fText('alert_webhook', 'Webhook URL (Slack, Discord or Zapier)', 'We post a short message here for every new order, paid order and message. Optional.', { ph: 'https://hooks.slack.com/…' }), SAVE) +
+      card('Reviews', fText('reviews_name', 'Reviews button text', 'e.g. “Read our reviews”.') + fText('reviews_link', 'Reviews link', 'Any page with your reviews.') +
+        '<div class="grid2">' + fText('trustpilot_link', 'Trustpilot link') + fText('google_reviews_link', 'Google reviews link') + '</div>', SAVE, 'Links appear in the footer of every page.');
+
+    if (sec === 'account') return '<div class="card"><div class="card-h"><h2>Your account</h2></div><div class="card-b"><dl class="kv"><dt>Name</dt><dd>' + esc(S.me.name || '—') + '</dd><dt>Email</dt><dd>' + esc(S.me.email) + '</dd><dt>Last sign-in</dt><dd>' + (S.me.last_login ? fmtDate(S.me.last_login, true) : '—') + '</dd></dl></div></div>' +
       '<div class="card"><div class="card-h"><h2>Change password</h2></div><form class="card-b stack" id="pw-form"><input type="email" autocomplete="username" value="' + esc(S.me.email) + '" hidden>' +
         '<label class="field">Current password<input id="pw-cur" type="password" autocomplete="current-password" required></label>' +
         '<div class="grid2"><label class="field">New password<input id="pw-new" type="password" autocomplete="new-password" required minlength="10"><small>At least 10 characters, with letters and a number.</small></label><label class="field">Confirm new password<input id="pw-new2" type="password" autocomplete="new-password" required></label></div>' +
         '<div><button class="btn primary" type="submit">Update password</button></div></form></div>';
-    if (sec === 'team') body =
-      '<div class="card"><div class="card-h"><h2>People with access</h2><button class="btn sm" id="t-add">' + icon('plus', 14) + 'Add person</button></div><div class="tw"><table class="t"><thead><tr><th>Name</th><th>Email</th><th>Last sign-in</th><th></th></tr></thead><tbody>' +
+    if (sec === 'team') return '<div class="card"><div class="card-h"><h2>People with access</h2><button class="btn sm" id="t-add">' + icon('plus', 14) + 'Add person</button></div><div class="tw"><table class="t"><thead><tr><th>Name</th><th>Email</th><th>Last sign-in</th><th></th></tr></thead><tbody>' +
         S.admins.map(function (a) { var me = +a.id === +S.me.id; return '<tr><td class="strong">' + esc(a.name || '—') + (me ? ' <span class="badge plain">You</span>' : '') + '</td><td>' + esc(a.email) + '</td><td>' + (a.last_login ? ago(a.last_login) : 'Never') + '</td><td class="r">' + (me ? '' : '<button class="btn sm ghost" data-rm="' + a.id + '" data-email="' + esc(a.email) + '">Remove</button>') + '</td></tr>'; }).join('') +
       '</tbody></table></div></div>';
-    if (sec === 'data') body =
-      '<div class="card"><div class="card-h"><h2>Export</h2></div><div class="card-b stack"><p class="muted" style="margin:0">Download your data as spreadsheets or a full backup. It’s stored on your own hosting, outside the public website folder.</p>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="x-orders">' + icon('down') + 'Orders CSV</button><button class="btn" id="x-cust">' + icon('down') + 'Customers CSV</button><button class="btn" id="x-subs">' + icon('down') + 'Subscribers CSV</button><a class="btn primary" href="api/?r=admin/export">' + icon('down') + 'Full backup (JSON)</a></div></div></div>';
-    view(ph('Settings', '', '') + '<div class="set-grid"><nav class="set-nav" aria-label="Settings sections">' + tabs.map(function (t) { return '<a href="#settings/' + t[0] + '" class="' + (sec === t[0] ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</nav><div class="set-sec">' + body + '</div></div>');
+    if (sec === 'data') return '<div class="card"><div class="card-h"><h2>Export</h2></div><div class="card-b stack"><p class="muted" style="margin:0">Download your data as spreadsheets or a full backup. It’s stored on your own hosting, outside the public website folder.</p>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="x-orders">' + icon('down') + 'Orders CSV</button><button class="btn" id="x-cust">' + icon('down') + 'Customers CSV</button><button class="btn" id="x-subs">' + icon('down') + 'Subscribers CSV</button><a class="btn primary" href="api/?r=admin/export">' + icon('down') + 'Full backup (JSON)</a></div></div></div>' +
+      card('Website files', '<p class="muted" style="margin:0;font-size:13.5px">Saving settings updates the website automatically. If you re-upload the site files, press this once to apply your settings again.</p>', '<button class="btn" id="x-pub">Re-apply settings to website</button>');
+    return '';
+  }
 
-    if (sec === 'store') {
-      $('#s-save').addEventListener('click', function () {
-        busy(this, api('admin/settings', { store_name: $('#s-name').value, notify_email: $('#s-notify').value.trim(), reply_to: $('#s-reply').value.trim(), from_email: $('#s-from').value.trim(),
-          notify_orders: $('#s-no').checked, notify_messages: $('#s-nm').checked, customer_confirmation: $('#s-cc').checked, payment_instructions: $('#s-pay').value }))
-          .then(function (r) { S.settings = r.settings; toast('Settings saved'); }, function (e) { toast(e.message, true); });
+  function uploadImage(file) {
+    var fd = new FormData(); fd.append('file', file);
+    return fetch('api/?r=admin/upload', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF': CSRF }, body: fd })
+      .then(function (r) { return r.json().catch(function () { throw new Error('Upload failed. Please try a smaller image.'); }); })
+      .then(function (j) { if (!j.ok) throw new Error(j.error || 'Upload failed'); return j.path; });
+  }
+  var FIELD_NAMES = { site_url: 'Website address', blocked_countries: 'Block countries', ga4_id: 'Google Analytics ID', gtm_id: 'Tag Manager ID', gads_id: 'Google Ads ID', meta_pixel: 'Meta Pixel ID', merchant_id: 'Merchant Center ID', social_links: 'Social media pages (each must start with https://)', smtp_port: 'Port', smtp_host: 'SMTP host', contact_email: 'Email', alert_webhook: 'Webhook URL (must start with https://)', square_location: 'Location ID', ai_per_visitor: 'Previews per visitor', ai_per_day: 'Previews per day', gsc_code: 'Search Console code', bing_code: 'Bing code', merchant_verify: 'Verification code', gads_label: 'Conversion label', reviews_link: 'Reviews link', trustpilot_link: 'Trustpilot link', google_reviews_link: 'Google reviews link', reply_to: 'Reply-To email', notify_email: 'Alerts email', from_email: 'From email' };
+
+  function vSettings(sec) {
+    sec = sec || 'site';
+    if (sec === 'store' && !window.CLA) sec = 'site';
+    var known = SET_TABS.some(function (t) { return t[0] === sec; }); if (!known) sec = 'site';
+    view(ph('Settings', '', '<a class="btn" href="index.html" target="_blank" rel="noopener">' + icon('ext') + 'View website</a>') + '<div class="set-grid"><nav class="set-nav" aria-label="Settings sections">' + SET_TABS.map(function (t) { return '<a href="#settings/' + t[0] + '" class="' + (sec === t[0] ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</nav><div class="set-sec">' + setBody(sec) + '</div></div>');
+    var root = $('.set-sec');
+
+    // image pickers
+    $$('.img-field', root).forEach(function (f) {
+      var hid = $('input[type=hidden]', f), file = $('input[type=file]', f), prev = $('.img-prev', f), clr = $('[data-clear]', f), pick = $('[data-pick]', f), orig = prev.innerHTML;
+      pick.addEventListener('click', function () { file.click(); });
+      file.addEventListener('change', function () {
+        if (!file.files[0]) return;
+        busy(pick, uploadImage(file.files[0])).then(function (path) { hid.value = path; prev.innerHTML = '<img src="' + esc(path) + '" alt="">'; clr.disabled = false; toast('Image uploaded — press Save to use it'); }, function (e) { toast(e.message, true); });
+        file.value = '';
       });
-      $('#s-test').addEventListener('click', function () { busy(this, api('admin/test_email', {})).then(function () { toast('Test email sent to ' + S.settings.notify_email); }, function (e) { toast(e.message, true); }); });
-    }
+      clr.addEventListener('click', function () { hid.value = ''; prev.innerHTML = /^pp:/.test(hid.getAttribute('data-k')) && /<img/.test(orig) && !/opacity/.test(orig) ? '<span>Original photo</span>' : (/opacity/.test(orig) ? orig : '<span>No image</span>'); clr.disabled = true; });
+    });
+    $$('[data-copy]', root).forEach(function (b) { b.addEventListener('click', function () { var v = b.getAttribute('data-copy'); (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast('Copied'); }, function () { b.previousSibling.select(); document.execCommand('copy'); toast('Copied'); }); }); });
+
+    $$('[data-save]', root).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var data = {}, pp = null;
+        $$('[data-k]', root).forEach(function (el) {
+          var k = el.getAttribute('data-k'), v = el.type === 'checkbox' ? el.checked : el.value.trim();
+          if (/^pp:/.test(k)) { pp = pp || {}; if (v) pp[k.slice(3)] = v; return; }
+          if (el.type === 'password' && !v) return; // keep the saved secret
+          data[k] = v;
+        });
+        if (pp) data.product_photos = pp;
+        var test = b.getAttribute('data-save') === 'test';
+        busy(b, api('admin/settings', data)).then(function (r) {
+          S.settings = r.settings;
+          if (r.invalid && r.invalid.length) { toast('Please check: ' + r.invalid.map(function (k) { return FIELD_NAMES[k] || k; }).join(', '), true); return; }
+          var f = r.published && r.published.failed && r.published.failed.length;
+          toast(f ? 'Saved, but ' + f + ' website file(s) could not be updated' : 'Saved — website updated', !!f);
+          $$('input[type=password][data-k]', root).forEach(function (el) { el.value = ''; });
+          if (test) return busy(b, api('admin/test_email', {})).then(function (t) { toast('Test email sent to ' + t.to + ' via ' + t.via); }, function (e) { toast(e.message, true); });
+          vSettings(sec);
+        }, function (e) { toast(e.message, true); });
+      });
+    });
+
     if (sec === 'account') $('#pw-form').addEventListener('submit', function (e) {
       e.preventDefault();
       if ($('#pw-new').value !== $('#pw-new2').value) { toast('The new passwords don’t match', true); return; }
@@ -734,6 +861,7 @@
       $('#x-orders').addEventListener('click', function () { csv(S.orders, ORDER_COLS, 'orders'); });
       $('#x-cust').addEventListener('click', function () { csv(S.customers, CUST_COLS, 'customers'); });
       $('#x-subs').addEventListener('click', function () { csv(S.subscribers, [['email', 'Email'], ['source', 'Source'], ['created_at', 'Subscribed']], 'subscribers'); });
+      $('#x-pub').addEventListener('click', function () { busy(this, api('admin/publish', {})).then(function (r) { toast('Website updated (' + r.published.updated.length + ' files)'); }, function (e) { toast(e.message, true); }); });
     }
   }
 

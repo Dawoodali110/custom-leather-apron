@@ -22,3 +22,13 @@ RewriteRule ^ https://customleatherapron.us%{REQUEST_URI} [L,R=301]
 </IfModule>
 AddType image/webp .webp
 AddType application/manifest+json .webmanifest
+
+# Settings saved from the dashboard must show up right away
+<FilesMatch "^(site-settings|config)\.js$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache, must-revalidate"
+  </IfModule>
+  <IfModule mod_expires.c>
+    ExpiresActive Off
+  </IfModule>
+</FilesMatch>

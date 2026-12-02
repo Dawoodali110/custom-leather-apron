@@ -201,8 +201,37 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     else if (b.id === 'add-variant') commit({ color: COLORS[Math.floor(Math.random() * COLORS.length)].id, finish: FINISHES[Math.floor(Math.random() * 4)].id, style: 'crossback', photo: null });
   });
+  var AI_ON = !!(window.CLA_SITE && window.CLA_SITE.ai);
+  function fileToDataUrl(file) {
+    return new Promise(function (res, rej) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () { // shrink big photos before upload
+        var max = 1400, sc = Math.min(1, max / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url); res(cv.toDataURL('image/png'));
+      };
+      img.onerror = function () { rej(new Error('That file could not be read as an image.')); };
+      img.src = url;
+    });
+  }
+  function aiGenerate(btn, prompt) {
+    var file = ($('#ref-upload').files || [])[0] || ($('#logo-upload').files || [])[0];
+    var c = find(COLORS, st.d.color);
+    btn.disabled = true; $('#status').textContent = 'Creating your AI preview… this takes about 20–40 seconds.';
+    $('#preview').innerHTML = '<div style="color:#CFC3B4;text-align:center;font-size:15px"><div class="ai-spin"></div>Designing your apron…</div>';
+    (file ? fileToDataUrl(file) : Promise.resolve('')).then(function (img) {
+      return fetch('api/?r=ai/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: prompt, color: c.name, image: img }) });
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      btn.disabled = false;
+      if (!j.ok) throw new Error(j.error);
+      st.aiImage = j.image;
+      $('#preview').innerHTML = '<figure style="margin:0;text-align:center"><img src="' + j.image + '" alt="AI preview of your custom leather apron" style="max-width:100%;max-height:560px;border-radius:12px"><figcaption style="color:#A99C8F;font-size:13px;margin-top:10px">AI preview — an example only. We email you an exact engraving proof before we make it.</figcaption></figure>';
+      $('#status').textContent = 'Here’s your AI preview' + (j.left != null ? ' (' + j.left + ' left today)' : '') + '. Add it to your cart, or change the description and try again.';
+    }).catch(function (e) { btn.disabled = false; draw(); $('#status').textContent = e.message || 'Something went wrong. Please try again.'; });
+  }
   $('#generate').addEventListener('click', function () {
     var p = $('#prompt').value.trim();
+    if (AI_ON && (p || ($('#ref-upload').files || [])[0] || ($('#logo-upload').files || [])[0])) { aiGenerate(this, p); return; }
     if (!p) { $('#status').textContent = 'Describe your apron first, or pick a prompt below.'; return; }
     var btn = this; btn.disabled = true; $('#status').textContent = 'Generating your design…';
     setTimeout(function () {
@@ -230,7 +259,9 @@ document.addEventListener('DOMContentLoaded', function () {
   $('#ref-upload').addEventListener('change', function () { if (this.files[0]) $('#status').textContent = 'Reference image added: ' + this.files[0].name; });
   $('#ai-add').addEventListener('click', function () {
     var c = find(COLORS, st.d.color), s = find(STYLES, st.d.style);
-    window.CLA.addToCart({ id: 'ai-' + Date.now(), name: 'Custom ' + s.label + ' Apron', color: c.id, colorName: c.name + ', ' + find(FINISHES, st.d.finish).label, hex: c.hex, dark: c.dark, price: 119 + (st.d.text ? 15 : 0), qty: 1, text: st.d.text, photo: photoKey(st.d) ? PHOTOS[photoKey(st.d)].src : '' });
+    var logo = ($('#logo-upload').files || [])[0] || ($('#ref-upload').files || [])[0];
+    var text = st.d.text || (st.aiImage && logo ? 'YOUR LOGO (' + logo.name + ')' : '');
+    window.CLA.addToCart({ id: 'ai-' + Date.now(), name: 'Custom ' + s.label + ' Apron', color: c.id, colorName: c.name + ', ' + find(FINISHES, st.d.finish).label, hex: c.hex, dark: c.dark, price: 119 + (text ? 15 : 0), qty: 1, text: text, photo: photoKey(st.d) ? PHOTOS[photoKey(st.d)].src : '' });
   });
 
   $('#chips').innerHTML = PRESETS.map(function (p, i) {

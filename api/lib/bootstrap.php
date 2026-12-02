@@ -9,11 +9,22 @@ const MESSAGE_STATUSES = ['new', 'replied', 'closed'];
 const ENGRAVING_FEE = 15;
 const FREE_SHIPPING_FROM = 99;
 const US_SHIPPING = 10;
-// Server-side price list. The browser never decides what an apron costs.
-const PRICES = ['classic' => 119, 'barber' => 129, 'workshop' => 139, 'chefpro' => 149];
 const CUSTOM_BASE_PRICE = 119; // aprons made on the Design page (ids start with "ai-")
 
 $CFG = require __DIR__ . '/config.php';
+require __DIR__ . '/catalog.php';
+require __DIR__ . '/settings.php';
+require __DIR__ . '/http.php';
+require __DIR__ . '/mailer.php';
+require __DIR__ . '/payments.php';
+require __DIR__ . '/publish.php';
+
+/** Price of one apron, or null when the product is quote-only / unknown. The browser never decides prices. */
+function unit_price(string $id): ?float {
+    if (str_starts_with($id, 'ai-')) return (float)CUSTOM_BASE_PRICE;
+    $p = CATALOG[$id]['price'] ?? null;
+    return $p === null ? null : (float)$p;
+}
 
 /* ---------- output ---------- */
 function out(array $data, int $code = 200): never {
@@ -113,30 +124,19 @@ CREATE TABLE IF NOT EXISTS admins (
 CREATE TABLE IF NOT EXISTS hits (kind TEXT NOT NULL, ip TEXT NOT NULL, ts INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS hits_k ON hits(kind, ip, ts);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS geo (ip TEXT PRIMARY KEY, cc TEXT, ts INTEGER NOT NULL);
 SQL);
-}
-
-/* ---------- settings ---------- */
-function settings(): array {
-    global $CFG;
-    $d = [
-        'store_name' => 'Custom Leather Apron',
-        'notify_email' => $CFG['notify_email'],
-        'from_email' => $CFG['from_email'],
-        'reply_to' => $CFG['notify_email'],
-        'notify_orders' => '1',
-        'notify_messages' => '1',
-        'customer_confirmation' => '1',
-        'payment_instructions' => "We'll email you a secure payment link once we've confirmed your engraving and shipping details.",
-    ];
-    foreach (db()->query('SELECT key, value FROM settings') as $r) $d[$r['key']] = $r['value'];
-    return $d;
-}
-function save_setting(string $k, string $v): void {
-    db()->prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value')->execute([$k, $v]);
+    $cols = array_column($db->query('PRAGMA table_info(orders)')->fetchAll(), 'name');
+    foreach (['payment_method' => 'TEXT', 'payment_status' => "TEXT NOT NULL DEFAULT 'unpaid'", 'payment_ref' => 'TEXT', 'amount_paid' => 'REAL'] as $c => $t)
+        if (!in_array($c, $cols, true)) $db->exec("ALTER TABLE orders ADD COLUMN $c $t");
 }
 
 /* ---------- rate limiting ---------- */
+function hits_all(string $kind, int $window): int {
+    $st = db()->prepare('SELECT COUNT(*) FROM hits WHERE kind=? AND ts>?');
+    $st->execute([$kind, time() - $window]);
+    return (int)$st->fetchColumn();
+}
 function hits(string $kind, int $window): int {
     $st = db()->prepare('SELECT COUNT(*) FROM hits WHERE kind=? AND ip=? AND ts>?');
     $st->execute([$kind, client_ip(), time() - $window]);
@@ -149,30 +149,6 @@ function hit(string $kind): void {
 function limit(string $kind, int $max, int $window): void {
     if (hits($kind, $window) >= $max) fail('Too many requests. Please try again in a few minutes.', 429);
     hit($kind);
-}
-
-/* ---------- email ---------- */
-function send_mail(string $to, string $subject, string $text, ?string $replyTo = null): bool {
-    $st = settings();
-    if (!valid_email($to)) return false;
-    $from = valid_email($st['from_email']) ? $st['from_email'] : 'no-reply@' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
-    $name = mb_encode_mimeheader($st['store_name'], 'UTF-8', 'Q');
-    $headers = [
-        'From: ' . $name . ' <' . $from . '>',
-        'MIME-Version: 1.0',
-        'Content-Type: text/plain; charset=UTF-8',
-        'Content-Transfer-Encoding: 8bit',
-        'X-Mailer: CLA',
-    ];
-    $rt = $replyTo ?: $st['reply_to'];
-    if ($rt && valid_email($rt)) $headers[] = 'Reply-To: ' . $rt;
-    $subject = mb_encode_mimeheader(str_replace(["\r", "\n"], ' ', $subject), 'UTF-8', 'B');
-    $text = str_replace(["\r\n", "\r"], "\n", $text);
-    if (getenv('CLA_MAIL_LOG')) { // local testing: write mail to a file instead of sending
-        file_put_contents(getenv('CLA_MAIL_LOG'), "TO: $to\nSUBJECT: $subject\n$text\n-----\n", FILE_APPEND);
-        return true;
-    }
-    return @mail($to, $subject, $text, implode("\r\n", $headers), '-f' . $from);
 }
 
 function money(?float $n): string { return $n === null ? '—' : '$' . number_format($n, 2); }

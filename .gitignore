@@ -1,2 +1,5 @@
 api/lib/config.php
 api/data/
+assets/site-settings.js
+uploads/
+feeds/

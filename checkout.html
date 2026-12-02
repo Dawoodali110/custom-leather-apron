@@ -28,10 +28,11 @@
 <!-- seo:end -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=1796226673">
-<script src="assets/config.js?v=1796226673" defer></script>
-<script src="assets/db.js?v=1796226673" defer></script>
-<script src="assets/site.js?v=1796226673" defer></script>
+<link rel="stylesheet" href="assets/styles.css?v=1796229744">
+<script src="assets/config.js?v=1796229744" defer></script>
+<script src="assets/site-settings.js" defer></script>
+<script src="assets/db.js?v=1796229744" defer></script>
+<script src="assets/site.js?v=1796229744" defer></script>
 </head>
 <body data-page="checkout">
 <div id="site-header"></div>
@@ -43,6 +44,7 @@
 
   <div id="co-main" class="co-layout">
     <form id="co-form" class="co-form" novalidate>
+      <input type="text" id="co-website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
       <section class="co-step">
         <h2><span>1</span>Contact</h2>
         <div class="row2">
@@ -77,7 +79,8 @@
 
       <section class="co-step">
         <h2><span>4</span>Payment</h2>
-        <div class="co-pay">
+        <div id="co-methods" class="co-methods hidden" role="radiogroup" aria-label="Payment method"></div>
+        <div class="co-pay" id="co-pay-info">
           <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
           <div><b>Secure payment link</b><p>We don't take card details on this website. After you place your order, we confirm your engraving, shipping cost and any taxes or duties by email and send you a secure payment link. Nothing is charged until you pay that link, and production starts once payment is complete.</p></div>
         </div>
@@ -86,8 +89,8 @@
 
       <label class="co-check"><input type="checkbox" id="co-terms" required><span>I agree to the <a href="terms.html" target="_blank">Terms of Service</a>, <a href="returns.html" target="_blank">Returns &amp; Refunds</a> and <a href="privacy.html" target="_blank">Privacy Policy</a>.</span></label>
       <p id="co-error" class="cf-error hidden" role="alert"></p>
-      <button type="submit" class="btn btn-primary co-submit"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Place Order · <span id="co-btn-total">$0.00</span></button>
-      <p class="cf-small">No payment is taken now — we email you a secure payment link after confirming your order.</p>
+      <button type="submit" class="btn btn-primary co-submit"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> <span id="co-btn-label">Place Order</span> · <span id="co-btn-total">$0.00</span></button>
+      <p class="cf-small" id="co-small">No payment is taken now — we email you a secure payment link after confirming your order.</p>
     </form>
 
     <aside class="co-summary summary-card" aria-label="Order summary">
