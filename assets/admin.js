@@ -673,7 +673,7 @@
   }
 
   /* ================= settings ================= */
-  var SET_TABS = [['site', 'Website & SEO'], ['ads', 'Ads & Merchant'], ['store', 'Storefront'], ['contact', 'Contact details'], ['pay', 'Payments'], ['email', 'Email'], ['ai', 'AI Studio'], ['alerts', 'Alerts & reviews'], ['account', 'Your account'], ['team', 'Team'], ['data', 'Data & backup']];
+  var SET_TABS = [['site', 'Website & SEO'], ['ads', 'Ads & Merchant'], ['store', 'Storefront'], ['contact', 'Contact details'], ['social', 'Social media'], ['pay', 'Payments'], ['email', 'Email'], ['ai', 'AI Studio'], ['alerts', 'Alerts & reviews'], ['account', 'Your account'], ['team', 'Team'], ['data', 'Data & backup']];
   // field helpers: each returns HTML with data-k="<setting key>" so saving can collect them generically
   function fText(k, label, help, o) {
     o = o || {}; var v = S.settings[k] == null ? '' : S.settings[k];
@@ -706,7 +706,7 @@
         fImage('social_image', 'Social sharing image', 'Shown when your site is shared on Facebook, WhatsApp, X, etc. Best size 1200 × 630.'), SAVE) +
       card('Search engines & analytics', '<div class="grid2">' + fText('gsc_code', 'Google Search Console code', 'Only the code from the HTML tag (content="…"), not the whole tag.') + fText('bing_code', 'Bing Webmaster code', 'The content value of the msvalidate.01 tag.') + '</div>' +
         '<div class="grid2">' + fText('ga4_id', 'Google Analytics 4 ID', 'Looks like G-XXXXXXXXXX.', { ph: 'G-' }) + fText('gtm_id', 'Google Tag Manager ID', 'Looks like GTM-XXXXXXX. Optional.', { ph: 'GTM-' }) + '</div>' +
-        fText('social_links', 'Social media pages', 'One full link per line (Instagram, Facebook, TikTok, YouTube, Pinterest…). They appear in the footer and tell Google these pages are yours.', { area: 1, rows: 4, ph: 'https://instagram.com/yourpage' }) +
+        '<p class="muted" style="margin:0;font-size:13px">Facebook, Instagram, Pinterest and other social links are under <a href="#settings/social">Social media</a>.</p>' +
         '<p class="muted" style="margin:0;font-size:13px">Your sitemap is at <a href="' + esc(base) + '/sitemap.xml" target="_blank" rel="noopener">' + esc(base) + '/sitemap.xml</a>. Submit it in Search Console and Bing Webmaster Tools.</p>', SAVE);
 
     if (sec === 'ads') {
@@ -739,6 +739,13 @@
         fText('contact_address', 'Address', 'Shown in the footer, the contact page and to Google.') +
         fText('whatsapp', 'WhatsApp number', 'With country code, e.g. +1 424 531 3585. Leave empty to hide.') +
         '<div class="grid2">' + fText('phone_hours', 'Phone hours', '', { ph: 'Mon–Fri, 9am–5pm PT' }) + fText('email_hours', 'Email hours', '', { ph: 'We reply within 24 hours' }) + '</div>', SAVE, 'These update every page of the website when you save.');
+
+    if (sec === 'social') {
+      var cur = socialSplit();
+      return card('Social media pages', SOCIALS.map(function (x) {
+        return '<label class="field">' + x[1] + '<input data-soc="' + x[0] + '" type="url" value="' + esc(cur.known[x[0]] || '') + '" placeholder="' + esc(x[2]) + '" autocomplete="off" spellcheck="false"></label>';
+      }).join('') + '<p class="muted" style="margin:0;font-size:13px">Paste the full link to your page. Leave a box empty to hide that icon. Filled-in pages appear as icons in the footer of every page and tell Google these pages are yours.</p>', SAVE);
+    }
 
     if (sec === 'pay') {
       var on = st._payments || [], names = { stripe: 'Stripe', square: 'Square', paypal: 'PayPal', later: 'Pay later' };
@@ -789,13 +796,23 @@
     return '';
   }
 
+  var SOCIALS = [['facebook', 'Facebook', 'https://www.facebook.com/yourpage'], ['instagram', 'Instagram', 'https://www.instagram.com/yourpage'], ['pinterest', 'Pinterest', 'https://www.pinterest.com/yourpage'],
+    ['tiktok', 'TikTok', 'https://www.tiktok.com/@yourpage'], ['youtube', 'YouTube', 'https://www.youtube.com/@yourchannel'], ['x.com', 'X (Twitter)', 'https://x.com/yourpage'], ['linkedin', 'LinkedIn', 'https://www.linkedin.com/company/yourpage']];
+  function socialSplit() {
+    var known = {}, other = [];
+    String(S.settings.social_links || '').split(/\s+/).filter(Boolean).forEach(function (u) {
+      var l = u.toLowerCase(), k = SOCIALS.filter(function (x) { return l.indexOf(x[0]) !== -1 || (x[0] === 'x.com' && l.indexOf('twitter.com') !== -1); })[0];
+      if (k && !known[k[0]]) known[k[0]] = u; else other.push(u);
+    });
+    return { known: known, other: other };
+  }
   function uploadImage(file) {
     var fd = new FormData(); fd.append('file', file);
     return fetch('api/?r=admin/upload', { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF': CSRF }, body: fd })
       .then(function (r) { return r.json().catch(function () { throw new Error('Upload failed. Please try a smaller image.'); }); })
       .then(function (j) { if (!j.ok) throw new Error(j.error || 'Upload failed'); return j.path; });
   }
-  var FIELD_NAMES = { site_url: 'Website address', blocked_countries: 'Block countries', ga4_id: 'Google Analytics ID', gtm_id: 'Tag Manager ID', gads_id: 'Google Ads ID', meta_pixel: 'Meta Pixel ID', merchant_id: 'Merchant Center ID', social_links: 'Social media pages (each must start with https://)', smtp_port: 'Port', smtp_host: 'SMTP host', contact_email: 'Email', alert_webhook: 'Webhook URL (must start with https://)', square_location: 'Location ID', ai_per_visitor: 'Previews per visitor', ai_per_day: 'Previews per day', gsc_code: 'Search Console code', bing_code: 'Bing code', merchant_verify: 'Verification code', gads_label: 'Conversion label', reviews_link: 'Reviews link', trustpilot_link: 'Trustpilot link', google_reviews_link: 'Google reviews link', reply_to: 'Reply-To email', notify_email: 'Alerts email', from_email: 'From email' };
+  var FIELD_NAMES = { site_url: 'Website address', blocked_countries: 'Block countries', ga4_id: 'Google Analytics ID', gtm_id: 'Tag Manager ID', gads_id: 'Google Ads ID', meta_pixel: 'Meta Pixel ID', merchant_id: 'Merchant Center ID', social_links: 'Social media links (check each link is a full web address)', smtp_port: 'Port', smtp_host: 'SMTP host', contact_email: 'Email', alert_webhook: 'Webhook URL (must start with https://)', square_location: 'Location ID', ai_per_visitor: 'Previews per visitor', ai_per_day: 'Previews per day', gsc_code: 'Search Console code', bing_code: 'Bing code', merchant_verify: 'Verification code', gads_label: 'Conversion label', reviews_link: 'Reviews link', trustpilot_link: 'Trustpilot link', google_reviews_link: 'Google reviews link', reply_to: 'Reply-To email', notify_email: 'Alerts email', from_email: 'From email' };
 
   function vSettings(sec) {
     sec = sec || 'site';
@@ -827,6 +844,11 @@
           data[k] = v;
         });
         if (pp) data.product_photos = pp;
+        var socs = $$('[data-soc]', root);
+        if (socs.length) {
+          var links = socs.map(function (el) { var v = el.value.trim(); if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v.replace(/^\/+/, ''); return v.replace(/^http:\/\//i, 'https://'); }).filter(Boolean);
+          data.social_links = links.concat(socialSplit().other).join('\n');
+        }
         var test = b.getAttribute('data-save') === 'test';
         busy(b, api('admin/settings', data)).then(function (r) {
           S.settings = r.settings;
