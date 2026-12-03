@@ -12,7 +12,6 @@ RewriteRule ^ https://customleatherapron.us%{REQUEST_URI} [L,R=301]
 # that don't run JavaScript see the real product (see render.php)
 RewriteCond %{QUERY_STRING} (^|&)id=[A-Za-z0-9-]+
 RewriteRule ^product\.html$ render.php [L]
-RewriteCond %{QUERY_STRING} (^|&)cat=[A-Za-z]+
 RewriteRule ^shop\.html$ render.php [L]
 
 <IfModule mod_expires.c>

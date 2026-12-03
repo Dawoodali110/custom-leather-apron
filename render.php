@@ -54,9 +54,29 @@ if ($page === 'shop') {
     $html = (string)file_get_contents(__DIR__ . '/shop.html');
     $cat = preg_replace('/[^a-z]/', '', strtolower((string)($_GET['cat'] ?? '')));
     $cc = r_js_obj($js, 'CAT_COPY');
-    if ($cat === '' || $cat === 'all' || !isset($cc[$cat])) r_out($html, $cat === '' || $cat === 'all' ? 200 : 404);
+    // structured data: what's listed on this page, and where it sits in the site
+    $list = function (string $name, string $url, ?string $only) use ($site): string {
+        $items = []; $i = 0;
+        foreach (CATALOG as $id => $p) {
+            if ($only && $p['cat'] !== $only) continue;
+            $items[] = ['@type' => 'ListItem', 'position' => ++$i, 'url' => $site . 'product.html?id=' . $id, 'name' => $p['name']];
+        }
+        $ld = ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => $name, 'url' => $url,
+            'isPartOf' => ['@id' => $site . '#website'], 'mainEntity' => ['@type' => 'ItemList', 'numberOfItems' => count($items), 'itemListElement' => $items]];
+        return '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . "</script>\n";
+    };
+    if ($cat === '' || $cat === 'all') r_out(str_replace('</head>', $list('Shop Leather Aprons', $site . 'shop.html', null) . '</head>', $html));
+    if (!isset($cc[$cat])) r_out($html, 404);
     $c = $cc[$cat];
     $html = r_set_head($html, r_brand($c['title']), $c['meta'], $site . 'shop.html?cat=' . $cat);
+    $crumbs = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $site],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => $site . 'shop.html'],
+        ['@type' => 'ListItem', 'position' => 3, 'name' => $c['h1'], 'item' => $site . 'shop.html?cat=' . $cat]]];
+    $crumbJson = json_encode($crumbs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
+    $html = preg_replace_callback('#<script type="application/ld\+json">\{"@context": "https://schema.org", "@type": "BreadcrumbList".*?</script>#s',
+        fn() => '<script type="application/ld+json">' . $crumbJson . '</script>', $html, 1);
+    $html = str_replace('</head>', $list($c['h1'], $site . 'shop.html?cat=' . $cat, $cat) . '</head>', $html);
     $html = preg_replace('#(<h1 id="shop-h1"[^>]*>).*?(</h1>)#s', '$1' . r_e($c['h1']) . '$2', $html, 1);
     $html = preg_replace('#(<p id="shop-intro"[^>]*>).*?(</p>)#s', '$1' . r_e($c['intro']) . '$2', $html, 1);
     $html = preg_replace('#(<span id="shop-crumb"[^>]*>).*?(</span>)#s', '$1' . r_e($c['h1']) . '$2', $html, 1);
@@ -170,18 +190,18 @@ $ld = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['n
 if ($multi) $ld['inProductGroupWithID'] = $id;
 if ($p['price'] !== null) $ld['offers'] = ['@type' => 'Offer', 'price' => number_format((float)$p['price'], 2, '.', ''), 'priceCurrency' => 'USD',
     'url' => $ld['url'], 'availability' => 'https://schema.org/InStock', 'itemCondition' => 'https://schema.org/NewCondition',
-    'seller' => ['@type' => 'Organization', 'name' => R_BRAND],
+    'seller' => ['@type' => 'OnlineStore', '@id' => $site . '#organization', 'name' => R_BRAND],
     'shippingDetails' => ['@type' => 'OfferShippingDetails', 'shippingRate' => ['@type' => 'MonetaryAmount', 'value' => $p['price'] >= 99 ? '0.00' : '10.00', 'currency' => 'USD'],
         'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'US'],
         'deliveryTime' => ['@type' => 'ShippingDeliveryTime', 'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 5, 'unitCode' => 'DAY'],
             'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => 3, 'maxValue' => 7, 'unitCode' => 'DAY']]],
     'hasMerchantReturnPolicy' => ['@type' => 'MerchantReturnPolicy', 'applicableCountry' => 'US', 'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
-        'merchantReturnDays' => 30, 'returnMethod' => 'https://schema.org/ReturnByMail', 'returnFees' => 'https://schema.org/ReturnShippingFees', 'url' => $site . 'returns.html']];
+        'merchantReturnDays' => 30, 'returnPolicyCountry' => 'US', 'returnMethod' => 'https://schema.org/ReturnByMail', 'returnFees' => 'https://schema.org/ReturnFeesCustomerResponsibility', 'url' => $site . 'returns.html']];
 $crumbs = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
     ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $site],
     ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => $site . 'shop.html'],
     ['@type' => 'ListItem', 'position' => 3, 'name' => $p['name'], 'item' => $url]]];
 $flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG;
-$html = str_replace('</head>', '<script type="application/ld+json" id="ld-product">' . json_encode($ld, $flags) . "</script>\n" .
+$html = str_replace('</head>', ($p['price'] !== null ? '<script type="application/ld+json" id="ld-product">' . json_encode($ld, $flags) . "</script>\n" : '') .
     '<script type="application/ld+json" id="ld-crumbs">' . json_encode($crumbs, $flags) . "</script>\n</head>", $html);
 r_out($html);

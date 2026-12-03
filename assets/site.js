@@ -417,11 +417,12 @@
     if (multi) ld.inProductGroupWithID = p.id;
     if (COLORS[st.color]) ld.color = COLORS[st.color].name;
     if (p.price != null) ld.offers = { '@type': 'Offer', price: p.price.toFixed(2), priceCurrency: 'USD', url: vUrl, availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition',
-      seller: { '@type': 'Organization', name: BRAND },
+      seller: { '@type': 'OnlineStore', '@id': SITE + '#organization', name: BRAND },
       shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: p.price >= 99 ? '0.00' : '10.00', currency: 'USD' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US' },
         deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 5, unitCode: 'DAY' }, transitTime: { '@type': 'QuantitativeValue', minValue: 3, maxValue: 7, unitCode: 'DAY' } } },
-      hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 30, returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/ReturnShippingFees', url: SITE + 'returns.html' } };
-    addJsonLd(ld, 'ld-product');
+      hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 30, returnPolicyCountry: 'US', returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility', url: SITE + 'returns.html' } };
+    // Google treats a Product with no price, reviews or rating as an error, so quote-only aprons get no Product markup
+    if (p.price != null) addJsonLd(ld, 'ld-product'); else if (document.getElementById('ld-product')) document.getElementById('ld-product').remove();
     addJsonLd({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE },
       { '@type': 'ListItem', position: 2, name: 'Shop', item: SITE + 'shop.html' },

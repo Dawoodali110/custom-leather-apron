@@ -72,10 +72,14 @@ function publish(): array {
                 if (!is_array($d)) return $m[0];
                 $walk = function (&$x) use (&$walk, $s, $social) {
                     if (!is_array($x)) return;
-                    if (($x['@type'] ?? '') === 'Organization' && ($x['name'] ?? '') === 'Custom Leather Apron') {
+                    if (in_array($x['@type'] ?? '', ['Organization', 'OnlineStore'], true) && ($x['name'] ?? '') === 'Custom Leather Apron') {
                         if ($s['contact_email']) $x['email'] = $s['contact_email'];
                         if ($s['contact_phone']) $x['telephone'] = tel($s['contact_phone']);
                         if ($social) $x['sameAs'] = $social; else unset($x['sameAs']);
+                        if (isset($x['contactPoint'][0])) {
+                            if ($s['contact_email']) $x['contactPoint'][0]['email'] = $s['contact_email'];
+                            if ($s['contact_phone']) $x['contactPoint'][0]['telephone'] = tel($s['contact_phone']);
+                        }
                         if (preg_match('/^(.+?),\s*([^,]+?),\s*([A-Z]{2})\s+(\d{5}(?:-\d{4})?)(?:,\s*(USA|US|United States))?$/i', $s['contact_address'], $a))
                             $x['address'] = ['@type' => 'PostalAddress', 'streetAddress' => $a[1], 'addressLocality' => $a[2], 'addressRegion' => strtoupper($a[3]), 'postalCode' => $a[4], 'addressCountry' => 'US'];
                     }
