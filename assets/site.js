@@ -401,10 +401,19 @@
     var pUrl = SITE + 'product.html?id=' + p.id;
     var firstPhoto = p.photo || (p.photos && p.photos[p.color]);
     setSEO({ title: withBrand(cp.title || p.name), desc: cp.meta || p.desc, url: pUrl, image: firstPhoto ? SITE + firstPhoto.replace(/\.webp$/, '.webp') : SITE + 'assets/img/hero-banner.jpg', type: 'product' });
-    var ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name, description: cp.meta || p.desc, brand: { '@type': 'Brand', name: BRAND }, category: 'Aprons', material: 'Full-grain leather', url: pUrl,
-      image: (p.photos ? Object.keys(p.photos).map(function (k) { return SITE + p.photos[k]; }) : (p.photo ? [SITE + p.photo] : [])) };
-    if (p.colors) ld.color = p.colors.map(function (c) { return COLORS[c].name; }).join(', ');
-    if (p.price != null) ld.offers = { '@type': 'Offer', price: p.price.toFixed(2), priceCurrency: 'USD', url: pUrl };
+    // structured data for the colour shown, matching the Google Merchant feed item (id-colour, price, photo, link)
+    var multi = p.photos && Object.keys(p.photos).length > 1, vUrl = pUrl + (multi ? '&color=' + st.color : ''), vPhoto = multi ? p.photos[st.color] : firstPhoto;
+    var canvas = /canvas/i.test(p.desc);
+    var ld = { '@context': 'https://schema.org', '@type': 'Product', name: p.name + (multi ? ' — ' + COLORS[st.color].name : ''), description: cp.meta || p.desc, sku: multi ? p.id + '-' + st.color : p.id,
+      brand: { '@type': 'Brand', name: BRAND }, category: 'Aprons', material: canvas ? 'Waxed canvas and full-grain leather' : 'Full-grain leather', url: vUrl,
+      image: vPhoto ? [SITE + vPhoto] : [] };
+    if (multi) ld.inProductGroupWithID = p.id;
+    if (COLORS[st.color]) ld.color = COLORS[st.color].name;
+    if (p.price != null) ld.offers = { '@type': 'Offer', price: p.price.toFixed(2), priceCurrency: 'USD', url: vUrl, availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition',
+      seller: { '@type': 'Organization', name: BRAND },
+      shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: p.price >= 99 ? '0.00' : '10.00', currency: 'USD' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US' },
+        deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 5, unitCode: 'DAY' }, transitTime: { '@type': 'QuantitativeValue', minValue: 3, maxValue: 7, unitCode: 'DAY' } } },
+      hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 30, returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/ReturnShippingFees', url: SITE + 'returns.html' } };
     addJsonLd(ld, 'ld-product');
     addJsonLd({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE },

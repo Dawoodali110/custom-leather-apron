@@ -131,11 +131,13 @@ function merchant_feed(): string {
         foreach ($p['photos'] as $color => $img) {
             $own = $photos["$id:$color"] ?? $photos[$id] ?? '';
             $cname = COLOR_NAMES[$color] ?? ucfirst($color);
+            $canvas = stripos($p['desc'], 'canvas') !== false;
+            $extra = $canvas ? ' Optional engraving of your name or logo.' : ' Full-grain leather, solid brass hardware. Optional engraving of your name or logo on the chest patch.';
             $items .= "  <item>\n" .
                 '    <g:id>' . $x($multi ? "$id-$color" : $id) . "</g:id>\n" .
                 ($multi ? '    <g:item_group_id>' . $x($id) . "</g:item_group_id>\n" : '') .
                 '    <title>' . $x($p['name'] . ($multi ? " — $cname" : '')) . "</title>\n" .
-                '    <description>' . $x(str_replace(' — ', ', ', $p['desc']) . ' Full-grain leather, solid brass hardware. Optional engraving of your name or logo on the chest patch.') . "</description>\n" .
+                '    <description>' . $x(str_replace(' — ', ', ', $p['desc']) . $extra) . "</description>\n" .
                 '    <link>' . $x(site_url() . '/product.html?id=' . $id . ($multi ? '&color=' . $color : '')) . "</link>\n" .
                 '    <g:image_link>' . $x(abs_url($own ?: $img)) . "</g:image_link>\n" .
                 "    <g:availability>in_stock</g:availability>\n" .
@@ -143,10 +145,11 @@ function merchant_feed(): string {
                 "    <g:condition>new</g:condition>\n" .
                 '    <g:brand>' . $x($s['store_name'] ?: 'Custom Leather Apron') . "</g:brand>\n" .
                 "    <g:identifier_exists>no</g:identifier_exists>\n" .
+                "    <g:google_product_category>6764</g:google_product_category>\n" .
                 '    <g:product_type>' . $x('Leather Aprons > ' . ucfirst($p['cat'])) . "</g:product_type>\n" .
                 '    <g:color>' . $x($cname) . "</g:color>\n" .
-                "    <g:material>Leather</g:material>\n    <g:age_group>adult</g:age_group>\n    <g:gender>unisex</g:gender>\n" .
-                "    <g:shipping><g:country>US</g:country><g:price>0.00 USD</g:price></g:shipping>\n" .
+                "    <g:material>" . ($canvas ? 'Waxed canvas/Leather' : 'Leather') . "</g:material>\n    <g:size>One size</g:size>\n    <g:age_group>adult</g:age_group>\n    <g:gender>unisex</g:gender>\n" .
+                "    <g:shipping><g:country>US</g:country><g:service>Standard</g:service><g:price>0.00 USD</g:price><g:min_handling_time>1</g:min_handling_time><g:max_handling_time>5</g:max_handling_time><g:min_transit_time>3</g:min_transit_time><g:max_transit_time>7</g:max_transit_time></g:shipping>\n" .
                 "  </item>\n";
         }
     }
