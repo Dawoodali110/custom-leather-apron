@@ -36,6 +36,7 @@ function r_set_head(string $html, string $title, string $desc, string $url, ?str
 function r_fill(string $html, string $id, string $inner): string {
     return preg_replace_callback('#(<([a-z0-9]+)\b[^>]*\bid="' . preg_quote($id, '#') . '"[^>]*>)(</\2>)#', fn($m) => $m[1] . $inner . $m[3], $html, 1);
 }
+function r_brand(string $t): string { return mb_strlen($t . ' | ' . R_BRAND) <= 60 ? $t . ' | ' . R_BRAND : $t; }
 function r_out(string $html, int $code = 200): void {
     http_response_code($code);
     header('Content-Type: text/html; charset=utf-8');
@@ -55,10 +56,19 @@ if ($page === 'shop') {
     $cc = r_js_obj($js, 'CAT_COPY');
     if ($cat === '' || $cat === 'all' || !isset($cc[$cat])) r_out($html, $cat === '' || $cat === 'all' ? 200 : 404);
     $c = $cc[$cat];
-    $html = r_set_head($html, mb_strlen($c['title']) <= 42 ? $c['title'] . ' | ' . R_BRAND : $c['title'], $c['meta'], $site . 'shop.html?cat=' . $cat);
+    $html = r_set_head($html, r_brand($c['title']), $c['meta'], $site . 'shop.html?cat=' . $cat);
     $html = preg_replace('#(<h1 id="shop-h1"[^>]*>).*?(</h1>)#s', '$1' . r_e($c['h1']) . '$2', $html, 1);
     $html = preg_replace('#(<p id="shop-intro"[^>]*>).*?(</p>)#s', '$1' . r_e($c['intro']) . '$2', $html, 1);
     $html = preg_replace('#(<span id="shop-crumb"[^>]*>).*?(</span>)#s', '$1' . r_e($c['h1']) . '$2', $html, 1);
+    $g = r_js_obj($js, 'CAT_GUIDE')[$cat] ?? null;
+    if ($g) {
+        $html = preg_replace('#(<h2 id="guide-title"[^>]*>).*?(</h2>)#s', '$1' . r_e($g['h2']) . '$2', $html, 1);
+        $html = preg_replace_callback('#(<div class="guide-grid" id="shop-guide">).*?(</div>\s*</section>)#s', function ($m) use ($g) {
+            $in = '';
+            foreach ($g['items'] as $it) $in .= '<div><h3>' . r_e($it[0]) . '</h3><p>' . r_e($it[1]) . '</p></div>';
+            return $m[1] . $in . $m[2];
+        }, $html, 1);
+    }
     $cards = '';
     foreach (CATALOG as $id => $p) {
         if ($p['cat'] !== $cat) continue;
@@ -66,6 +76,8 @@ if ($page === 'shop') {
         $cards .= '<a class="card" href="product.html?id=' . r_e($id) . '"><img src="' . r_e($img) . '" alt="' . r_e($p['name']) . '" loading="lazy"><h3>' . r_e($p['name']) . '</h3><p>' .
             ($p['price'] === null ? 'Request a quote' : '$' . number_format((float)$p['price'], 2)) . '</p></a>';
     }
+    $n = substr_count($cards, 'class="card"');
+    $html = preg_replace('#(<span id="shown">)\d+(</span> <span id="shown-word">)aprons#', '${1}' . $n . '${2}' . ($n === 1 ? 'apron' : 'aprons'), $html, 1);
     r_out(r_fill($html, 'shop-grid', $cards));
 }
 
@@ -85,7 +97,7 @@ $cname = COLOR_NAMES[$color] ?? ucfirst($color);
 $photo = $p['photos'][$color];
 $url = $site . 'product.html?id=' . $id;
 $vurl = $url . ($multi && isset($_GET['color']) ? '&color=' . $color : '');
-$title = $copy['title'] ?? $p['name']; if (mb_strlen($title) <= 42) $title .= ' | ' . R_BRAND;
+$title = r_brand($copy['title'] ?? $p['name']);
 $desc = $copy['meta'] ?? $p['desc'];
 $canvas = stripos($p['desc'], 'canvas') !== false;
 
@@ -110,11 +122,31 @@ if ($multi) {
 }
 $html = r_fill($html, 'p-thumbs', $thumbs);
 
-$long = '';
+$long = '<h2 class="p-h2">About the ' . r_e($p['name']) . '</h2>';
 foreach ($copy['long'] ?? [$p['desc']] as $para) $long .= '<p>' . r_e($para) . '</p>';
 if (!empty($copy['features'])) $long .= '<ul>' . implode('', array_map(fn($f) => '<li>' . r_e($f) . '</li>', $copy['features'])) . '</ul>';
 if (!empty($copy['best'])) $long .= '<p><b>Best for:</b> ' . r_e($copy['best']) . '</p>';
 $html = r_fill($html, 'p-long', $long);
+
+$specs = preg_match('/var SPECS = (\[.*?\]);\n/', $js, $m) ? (json_decode($m[1], true) ?: []) : [];
+$sp = '';
+foreach ($specs as $r) {
+    if ($canvas && $r[0] === 'Leather') $r = ['Materials', 'Waxed-canvas body with full-grain leather tool pockets'];
+    $sp .= '<dt>' . r_e($r[0]) . '</dt><dd>' . r_e($r[1]) . '</dd>';
+}
+$sp .= '<dt>Colours</dt><dd>' . r_e(implode(', ', array_map(fn($c) => COLOR_NAMES[$c] ?? ucfirst($c), $colors))) . '</dd>';
+$html = r_fill($html, 'p-specs', $sp);
+
+// links to the other aprons (same trade first)
+$others = array_filter(CATALOG, fn($o, $k) => $k !== $id, ARRAY_FILTER_USE_BOTH);
+uasort($others, fn($a, $b) => ($b['cat'] === $p['cat']) <=> ($a['cat'] === $p['cat']));
+$rel = '<h2 class="p-h2">More Leather Aprons</h2><div class="rel-grid">';
+foreach (array_slice($others, 0, 4, true) as $k => $o) {
+    $rel .= '<a class="rel-card" href="product.html?id=' . r_e($k) . '"><img src="' . r_e(reset($o['photos'])) . '" alt="' . r_e($o['name']) . '" loading="lazy" width="300" height="315"><span>' . r_e($o['name']) .
+        '</span><b>' . ($o['price'] === null ? 'Request a quote' : '$' . number_format((float)$o['price'], 2)) . '</b></a>';
+}
+$rel .= '</div><p class="rel-more"><a href="shop.html?cat=' . r_e($p['cat']) . '">Shop all ' . r_e($p['cat'] === 'bbq' ? 'BBQ' : ucfirst($p['cat'])) . ' aprons</a> · <a href="shop.html">Shop all leather aprons</a></p>';
+$html = r_fill($html, 'p-related', $rel);
 
 // structured data, the same as site.js writes (id ld-product, so the script replaces it rather than adding a second one)
 $ld = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['name'] . ($multi ? ' — ' . $cname : ''), 'description' => $desc,
