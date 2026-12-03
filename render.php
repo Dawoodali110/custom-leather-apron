@@ -95,7 +95,21 @@ $html = r_fill($html, 'p-name', r_e($p['name']));
 $html = r_fill($html, 'p-price', $p['price'] === null ? 'Request a quote' : '$' . number_format((float)$p['price'], 2));
 $html = r_fill($html, 'p-desc', r_e($copy['intro'] ?? $p['desc']));
 $html = r_fill($html, 'p-color', r_e($cname));
-$html = r_fill($html, 'p-main', '<img class="pdp-photo" src="' . r_e($photo) . '" alt="' . r_e($p['name'] . ' in ' . $cname) . '">');
+$html = r_fill($html, 'p-main', '<img class="pdp-photo" src="' . r_e($photo) . '" alt="' . r_e($p['name'] . ' in ' . $cname) . '" fetchpriority="high">');
+// start downloading the main photo straight away (it's the largest thing on the page)
+$html = str_replace('<link rel="stylesheet"', '<link rel="preload" as="image" href="' . r_e($photo) . '" fetchpriority="high">' . "\n" . '<link rel="stylesheet"', $html);
+// thumbnails, drawn the same way site.js draws them, so the gallery doesn't grow after the page appears
+$views = [['Front view', '1', '50% 50%'], ['Logo patch detail', '2.3', '50% 20%'], ['Pocket detail', '1.9', '50% 55%'], ['Corner and stitching detail', '2.6', '12% 92%']];
+$zoom = fn($v, $i) => '<button type="button" aria-label="' . $v[0] . '" data-view="' . $i . '" class="' . ($i === 0 ? 'on' : '') . '" style="overflow:hidden"><img src="' . r_e($photo) . '" alt="" style="width:100%;height:100%;object-fit:contain;transform:scale(' . $v[1] . ');transform-origin:' . $v[2] . '"></button>';
+if ($multi) {
+    $thumbs = '';
+    foreach ($colors as $c) $thumbs .= '<button type="button" aria-label="' . r_e(COLOR_NAMES[$c] ?? $c) . ' apron" data-thumbcolor="' . r_e($c) . '" class="' . ($c === $color ? 'on' : '') . '" style="overflow:hidden"><img src="' . r_e($p['photos'][$c]) . '" alt="" style="width:100%;height:100%;object-fit:contain"></button>';
+    if (count($colors) <= 3) $thumbs .= $zoom($views[1], 1) . $zoom($views[2], 2);
+} else {
+    $thumbs = implode('', array_map($zoom, $views, array_keys($views)));
+}
+$html = r_fill($html, 'p-thumbs', $thumbs);
+
 $long = '';
 foreach ($copy['long'] ?? [$p['desc']] as $para) $long .= '<p>' . r_e($para) . '</p>';
 if (!empty($copy['features'])) $long .= '<ul>' . implode('', array_map(fn($f) => '<li>' . r_e($f) . '</li>', $copy['features'])) . '</ul>';
