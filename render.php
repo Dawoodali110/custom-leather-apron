@@ -137,6 +137,20 @@ foreach ($specs as $r) {
 $sp .= '<dt>Colours</dt><dd>' . r_e(implode(', ', array_map(fn($c) => COLOR_NAMES[$c] ?? ucfirst($c), $colors))) . '</dd>';
 $html = r_fill($html, 'p-specs', $sp);
 
+// short, self-contained answers to the questions buyers ask (facts from the shipping, returns and product pages)
+$nm = r_e($p['name']);
+$faq = [
+    ['Can I put my logo or name on the ' . $p['name'] . '?', 'Yes. We engrave your logo, business name, initials or a short message on the chest patch for $15 per apron, and we email you a proof to approve before anything is engraved.'],
+    ['How long does the ' . $p['name'] . ' take to arrive?', 'Orders ship in 1–3 business days, or 3–5 business days for personalized aprons. US delivery then takes 3–7 business days, and shipping is free on orders over $99.'],
+    ['Will it fit me?', 'Yes, for most adults. The apron has adjustable cross-back straps and comes in one size, so you can also order for a whole team without collecting sizes.'],
+    ['Can I return it?', 'Unused, non-personalized aprons can be returned within 30 days. Personalized aprons can\'t be returned unless they arrive damaged, defective or engraved incorrectly. Every apron has a 1-year craftsmanship warranty.'],
+    ['How do I look after it?', $canvas ? 'Brush off dust and wipe the canvas and leather with a damp cloth. Condition the leather pockets every few months so they stay supple.' : 'Wipe it with a damp cloth after use and condition the leather every few months. Full-grain leather softens and darkens with wear.'],
+];
+$fq = '<h2 class="p-h2">' . $nm . ' — Questions &amp; Answers</h2><div class="faq-list">';
+foreach ($faq as $i => $q) $fq .= '<details class="pfaq"' . ($i < 2 ? ' open' : '') . '><summary>' . r_e($q[0]) . '</summary><p>' . r_e($q[1]) . '</p></details>';
+$fq .= '</div><p class="rel-more">More answers on our <a href="shipping.html">Shipping</a> and <a href="returns.html">Returns</a> pages, or <a href="contact.html">ask us directly</a>.</p>';
+$html = r_fill($html, 'p-faq', $fq);
+
 // links to the other aprons (same trade first)
 $others = array_filter(CATALOG, fn($o, $k) => $k !== $id, ARRAY_FILTER_USE_BOTH);
 uasort($others, fn($a, $b) => ($b['cat'] === $p['cat']) <=> ($a['cat'] === $p['cat']));
