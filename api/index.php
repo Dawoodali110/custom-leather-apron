@@ -22,6 +22,7 @@ switch ("$method $route") {
 
 case 'GET health':
     db();
+    publish_if_needed(); // after a re-upload of the site files, put the saved settings back into the pages
     out(['ok' => true, 'php' => PHP_VERSION]);
 
 case 'GET geo':
