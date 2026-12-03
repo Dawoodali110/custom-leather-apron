@@ -1,0 +1,127 @@
+<?php
+/* Server-side version of product.html?id=… and shop.html?cat=…
+   Search engines and AI crawlers that don't run JavaScript get the right title, description,
+   canonical, product text, price and structured data. Browsers get the same page; site.js then
+   takes over as usual. Product data comes from api/lib/catalog.php and the copy in assets/site.js. */
+declare(strict_types=1);
+define('CLA_API', true);
+require __DIR__ . '/api/lib/catalog.php';
+
+const R_SITE = 'https://customleatherapron.us/';
+const R_BRAND = 'Custom Leather Apron';
+
+function r_e(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8'); }
+function r_js_obj(string $js, string $name): array {
+    return preg_match('/var ' . $name . ' = (\{.*?\});\n/', $js, $m) ? (json_decode($m[1], true) ?: []) : [];
+}
+function r_site(): string {
+    // use the address saved in the dashboard if it has been published
+    $f = __DIR__ . '/assets/site-settings.js';
+    if (is_file($f) && preg_match('/"site":"(https?:[^"]+)"/', (string)file_get_contents($f), $m)) return rtrim(stripslashes($m[1]), '/') . '/';
+    return R_SITE;
+}
+function r_set_head(string $html, string $title, string $desc, string $url, ?string $img = null): string {
+    $t = r_e($title); $d = r_e($desc); $u = r_e($url);
+    $html = preg_replace('#<title>.*?</title>#s', "<title>$t</title>", $html, 1);
+    $html = preg_replace('#<link rel="canonical" href="[^"]*">#', '<link rel="canonical" href="' . $u . '">', $html, 1);
+    foreach (['name="description"' => $d, 'property="og:title"' => $t, 'property="og:description"' => $d, 'property="og:url"' => $u,
+              'name="twitter:title"' => $t, 'name="twitter:description"' => $d] as $attr => $val) {
+        $html = preg_replace('#<meta ' . preg_quote($attr, '#') . ' content="[^"]*">#', '<meta ' . $attr . ' content="' . $val . '">', $html, 1);
+    }
+    if ($img) foreach (['property="og:image"', 'name="twitter:image"'] as $attr) {
+        $html = preg_replace('#<meta ' . preg_quote($attr, '#') . ' content="[^"]*">#', '<meta ' . $attr . ' content="' . r_e($img) . '">', $html, 1);
+    }
+    return $html;
+}
+function r_fill(string $html, string $id, string $inner): string {
+    return preg_replace_callback('#(<([a-z0-9]+)\b[^>]*\bid="' . preg_quote($id, '#') . '"[^>]*>)(</\2>)#', fn($m) => $m[1] . $inner . $m[3], $html, 1);
+}
+function r_out(string $html, int $code = 200): void {
+    http_response_code($code);
+    header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: no-cache');
+    echo $html;
+    exit;
+}
+
+$path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
+$page = str_ends_with($path, 'shop.html') || isset($_GET['cat']) && !isset($_GET['id']) ? 'shop' : 'product';
+$site = r_site();
+$js = (string)@file_get_contents(__DIR__ . '/assets/site.js');
+
+if ($page === 'shop') {
+    $html = (string)file_get_contents(__DIR__ . '/shop.html');
+    $cat = preg_replace('/[^a-z]/', '', strtolower((string)($_GET['cat'] ?? '')));
+    $cc = r_js_obj($js, 'CAT_COPY');
+    if ($cat === '' || $cat === 'all' || !isset($cc[$cat])) r_out($html, $cat === '' || $cat === 'all' ? 200 : 404);
+    $c = $cc[$cat];
+    $html = r_set_head($html, mb_strlen($c['title']) <= 42 ? $c['title'] . ' | ' . R_BRAND : $c['title'], $c['meta'], $site . 'shop.html?cat=' . $cat);
+    $html = preg_replace('#(<h1 id="shop-h1"[^>]*>).*?(</h1>)#s', '$1' . r_e($c['h1']) . '$2', $html, 1);
+    $html = preg_replace('#(<p id="shop-intro"[^>]*>).*?(</p>)#s', '$1' . r_e($c['intro']) . '$2', $html, 1);
+    $html = preg_replace('#(<span id="shop-crumb"[^>]*>).*?(</span>)#s', '$1' . r_e($c['h1']) . '$2', $html, 1);
+    $cards = '';
+    foreach (CATALOG as $id => $p) {
+        if ($p['cat'] !== $cat) continue;
+        $img = reset($p['photos']);
+        $cards .= '<a class="card" href="product.html?id=' . r_e($id) . '"><img src="' . r_e($img) . '" alt="' . r_e($p['name']) . '" loading="lazy"><h3>' . r_e($p['name']) . '</h3><p>' .
+            ($p['price'] === null ? 'Request a quote' : '$' . number_format((float)$p['price'], 2)) . '</p></a>';
+    }
+    r_out(r_fill($html, 'shop-grid', $cards));
+}
+
+/* ---------- product page ---------- */
+$html = (string)file_get_contents(__DIR__ . '/product.html');
+$id = preg_replace('/[^a-z0-9-]/', '', strtolower((string)($_GET['id'] ?? '')));
+if (!isset(CATALOG[$id])) {
+    $html = str_replace('<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, follow">', $html);
+    r_out($html, 404);
+}
+$p = CATALOG[$id];
+$copy = r_js_obj($js, 'COPY')[$id] ?? [];
+$colors = array_keys($p['photos']);
+$multi = count($colors) > 1;
+$color = in_array($_GET['color'] ?? '', $colors, true) ? $_GET['color'] : $colors[0];
+$cname = COLOR_NAMES[$color] ?? ucfirst($color);
+$photo = $p['photos'][$color];
+$url = $site . 'product.html?id=' . $id;
+$vurl = $url . ($multi && isset($_GET['color']) ? '&color=' . $color : '');
+$title = $copy['title'] ?? $p['name']; if (mb_strlen($title) <= 42) $title .= ' | ' . R_BRAND;
+$desc = $copy['meta'] ?? $p['desc'];
+$canvas = stripos($p['desc'], 'canvas') !== false;
+
+$html = r_set_head($html, $title, $desc, $url, $site . $photo);
+$html = r_fill($html, 'p-crumb', r_e($p['name']));
+$html = r_fill($html, 'p-name', r_e($p['name']));
+$html = r_fill($html, 'p-price', $p['price'] === null ? 'Request a quote' : '$' . number_format((float)$p['price'], 2));
+$html = r_fill($html, 'p-desc', r_e($copy['intro'] ?? $p['desc']));
+$html = r_fill($html, 'p-color', r_e($cname));
+$html = r_fill($html, 'p-main', '<img class="pdp-photo" src="' . r_e($photo) . '" alt="' . r_e($p['name'] . ' in ' . $cname) . '">');
+$long = '';
+foreach ($copy['long'] ?? [$p['desc']] as $para) $long .= '<p>' . r_e($para) . '</p>';
+if (!empty($copy['features'])) $long .= '<ul>' . implode('', array_map(fn($f) => '<li>' . r_e($f) . '</li>', $copy['features'])) . '</ul>';
+if (!empty($copy['best'])) $long .= '<p><b>Best for:</b> ' . r_e($copy['best']) . '</p>';
+$html = r_fill($html, 'p-long', $long);
+
+// structured data, the same as site.js writes (id ld-product, so the script replaces it rather than adding a second one)
+$ld = ['@context' => 'https://schema.org', '@type' => 'Product', 'name' => $p['name'] . ($multi ? ' — ' . $cname : ''), 'description' => $desc,
+    'sku' => $multi ? "$id-$color" : $id, 'brand' => ['@type' => 'Brand', 'name' => R_BRAND], 'category' => 'Aprons',
+    'material' => $canvas ? 'Waxed canvas and full-grain leather' : 'Full-grain leather', 'color' => $cname,
+    'url' => $multi ? "$url&color=$color" : $url, 'image' => [$site . $photo]];
+if ($multi) $ld['inProductGroupWithID'] = $id;
+if ($p['price'] !== null) $ld['offers'] = ['@type' => 'Offer', 'price' => number_format((float)$p['price'], 2, '.', ''), 'priceCurrency' => 'USD',
+    'url' => $ld['url'], 'availability' => 'https://schema.org/InStock', 'itemCondition' => 'https://schema.org/NewCondition',
+    'seller' => ['@type' => 'Organization', 'name' => R_BRAND],
+    'shippingDetails' => ['@type' => 'OfferShippingDetails', 'shippingRate' => ['@type' => 'MonetaryAmount', 'value' => $p['price'] >= 99 ? '0.00' : '10.00', 'currency' => 'USD'],
+        'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'US'],
+        'deliveryTime' => ['@type' => 'ShippingDeliveryTime', 'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 5, 'unitCode' => 'DAY'],
+            'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => 3, 'maxValue' => 7, 'unitCode' => 'DAY']]],
+    'hasMerchantReturnPolicy' => ['@type' => 'MerchantReturnPolicy', 'applicableCountry' => 'US', 'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        'merchantReturnDays' => 30, 'returnMethod' => 'https://schema.org/ReturnByMail', 'returnFees' => 'https://schema.org/ReturnShippingFees', 'url' => $site . 'returns.html']];
+$crumbs = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
+    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $site],
+    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => $site . 'shop.html'],
+    ['@type' => 'ListItem', 'position' => 3, 'name' => $p['name'], 'item' => $url]]];
+$flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG;
+$html = str_replace('</head>', '<script type="application/ld+json" id="ld-product">' . json_encode($ld, $flags) . "</script>\n" .
+    '<script type="application/ld+json" id="ld-crumbs">' . json_encode($crumbs, $flags) . "</script>\n</head>", $html);
+r_out($html);

@@ -109,7 +109,10 @@ function publish(): array {
         if ($n !== $t && @file_put_contents($p, $n) === false) $fail[] = $f;
     }
 
-    // 4) Google Merchant feed
+    // 4) llms.txt — plain-text summary of the shop for AI assistants
+    if (@file_put_contents("$root/llms.txt", llms_txt()) !== false) $done[] = 'llms'; else $fail[] = 'llms.txt';
+
+    // 5) Google Merchant feed
     if (!is_dir("$root/feeds")) @mkdir("$root/feeds", 0755);
     if (@file_put_contents("$root/feeds/google-merchant.xml", merchant_feed()) !== false) $done[] = 'feed'; else $fail[] = 'feeds/google-merchant.xml';
 
@@ -117,6 +120,27 @@ function publish(): array {
     save_setting('published_at', now());
     setting('__reset');
     return ['updated' => $done, 'failed' => $fail];
+}
+
+/** llms.txt (https://llmstxt.org): what the shop sells, prices, policies and contact, in plain Markdown. */
+function llms_txt(): string {
+    $s = settings(); $u = site_url();
+    $name = $s['store_name'] ?: 'Custom Leather Apron';
+    $o = "# $name\n\n> Handmade full-grain leather aprons for chefs, barbers, woodworkers, BBQ pitmasters and artists, with your logo, business name or initials engraved on the chest patch. Based in Rosamond, California. Free shipping on orders over \$99.\n\n";
+    $o .= "## Products\n\n";
+    foreach (CATALOG as $id => $p) {
+        $colors = implode(', ', array_map(fn($c) => COLOR_NAMES[$c] ?? ucfirst($c), array_keys($p['photos'])));
+        $price = $p['price'] === null ? 'price on request (custom quote)' : '$' . number_format((float)$p['price'], 2) . ' USD';
+        $o .= "- [{$p['name']}]($u/product.html?id=$id): $price. Colours: $colors. " . str_replace(' — ', ', ', $p['desc']) . "\n";
+    }
+    $o .= "\nEngraving of a name, logo or text adds \$15 per apron, and we email a proof for approval before engraving. Team and bulk orders get a quote: $u/contact.html\n\n";
+    $o .= "## Policies\n\n- [Shipping]($u/shipping.html): free on orders over \$99; US standard \$10 under \$99, 3–7 business days after dispatch; ships worldwide (7–21 business days).\n";
+    $o .= "- [Returns & refunds]($u/returns.html): 30-day returns on unused, non-personalized aprons; personalized aprons can't be returned unless damaged, defective or engraved incorrectly. 1-year craftsmanship warranty.\n";
+    $o .= "- [Privacy]($u/privacy.html) · [Terms]($u/terms.html)\n\n";
+    $o .= "## Pages\n\n- [Shop all aprons]($u/shop.html)\n- [Design your apron with AI]($u/design-ai.html)\n- [About us]($u/about.html)\n- [Contact]($u/contact.html)\n\n";
+    $o .= "## Contact\n\n- Email: " . ($s['contact_email'] ?: DEFAULT_CONTACT['email']) . "\n- Phone: " . ($s['contact_phone'] ?: DEFAULT_CONTACT['phone']) . "\n- Address: " . ($s['contact_address'] ?: DEFAULT_CONTACT['address']) . "\n";
+    foreach (preg_split('/\s+/', trim($s['social_links'] ?? '')) as $l) if ($l !== '') $o .= "- $l\n";
+    return $o;
 }
 
 /** Products with a price, one item per colour, in Google Merchant RSS format. */

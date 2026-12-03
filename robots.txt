@@ -1,6 +1,24 @@
+# Search engines and AI assistants are welcome to read the shop.
 User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /api/
 
+# AI search and assistant crawlers (listed so it's clear they're allowed)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+Allow: /
+Disallow: /admin.html
+Disallow: /api/
+
 Sitemap: https://customleatherapron.us/sitemap.xml
+# Summary for AI assistants: https://customleatherapron.us/llms.txt

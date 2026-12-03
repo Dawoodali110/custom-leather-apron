@@ -8,6 +8,13 @@ RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^ https://customleatherapron.us%{REQUEST_URI} [L,R=301]
 
+# Product and category pages are filled in on the server too, so search engines and AI crawlers
+# that don't run JavaScript see the real product (see render.php)
+RewriteCond %{QUERY_STRING} (^|&)id=[A-Za-z0-9-]+
+RewriteRule ^product\.html$ render.php [L]
+RewriteCond %{QUERY_STRING} (^|&)cat=[A-Za-z]+
+RewriteRule ^shop\.html$ render.php [L]
+
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType image/webp "access plus 1 year"
