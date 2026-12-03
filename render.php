@@ -74,7 +74,7 @@ if ($page === 'shop') {
         ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => $site . 'shop.html'],
         ['@type' => 'ListItem', 'position' => 3, 'name' => $c['h1'], 'item' => $site . 'shop.html?cat=' . $cat]]];
     $crumbJson = json_encode($crumbs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
-    $html = preg_replace_callback('#<script type="application/ld\+json">\{"@context": "https://schema.org", "@type": "BreadcrumbList".*?</script>#s',
+    $html = preg_replace_callback('#<script type="application/ld\+json">\{"@context":\s*"https://schema.org",\s*"@type":\s*"BreadcrumbList".*?</script>#s',
         fn() => '<script type="application/ld+json">' . $crumbJson . '</script>', $html, 1);
     $html = str_replace('</head>', $list($c['h1'], $site . 'shop.html?cat=' . $cat, $cat) . '</head>', $html);
     $html = preg_replace('#(<h1 id="shop-h1"[^>]*>).*?(</h1>)#s', '$1' . r_e($c['h1']) . '$2', $html, 1);
