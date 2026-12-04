@@ -659,14 +659,14 @@
   function vProducts() {
     var P = (window.CLA && window.CLA.products) || [], C = (window.CLA && window.CLA.colors) || {};
     var stats = {}; S.orders.filter(function (o) { return DEAD.indexOf(o.status) === -1; }).forEach(function (o) { (o.items || []).forEach(function (i) { var k = i.id && i.id.indexOf('ai-') === 0 ? 'ai' : i.id; stats[k] = stats[k] || { u: 0, r: 0 }; stats[k].u += i.qty; stats[k].r += i.qty * i.price; }); });
-    view(ph('Products', P.length + ' products in your catalogue', '<a class="btn" href="shop.html" target="_blank" rel="noopener">' + icon('ext') + 'View shop</a>') +
+    view(ph('Products', P.length + ' products in your catalogue', '<a class="btn" href="/shop" target="_blank" rel="noopener">' + icon('ext') + 'View shop</a>') +
       '<div class="card" style="margin-bottom:18px"><div class="card-b" style="display:flex;gap:12px;align-items:flex-start">' + icon('tag') + '<div><b>Prices are checked on the server.</b> <span class="muted">Every order is re-priced from this list when it’s placed, so nobody can change a total in their browser. To change a price, photo or description, ask Claude to update the catalogue.</span></div></div></div>' +
       '<div class="card"><div class="tw"><table class="t"><thead><tr><th>Product</th><th class="hide-sm">Category</th><th class="hide-sm">Colours</th><th class="r">Price</th><th class="r">Units sold</th><th class="r">Revenue</th><th></th></tr></thead><tbody>' +
       P.map(function (p) {
         var s = stats[p.id] || { u: 0, r: 0 }, img = p.photo || (p.photos && p.photos[p.color]) || '';
         return '<tr><td><div style="display:flex;align-items:center;gap:12px">' + (img ? '<img class="thumb" src="' + esc(img) + '" alt="">' : '') + '<span><b>' + esc(p.name) + '</b><span class="sub">' + esc(p.id) + '</span></span></div></td><td class="hide-sm">' + esc(p.cat) + '</td>' +
           '<td class="hide-sm"><span style="display:flex;gap:4px">' + (p.colors || [p.color]).map(function (k) { return C[k] ? '<i title="' + esc(C[k].name) + '" style="width:14px;height:14px;border-radius:50%;background:' + C[k].hex + ';box-shadow:0 0 0 1px rgba(0,0,0,.15);display:inline-block"></i>' : ''; }).join('') + '</span></td>' +
-          '<td class="r strong">' + (p.price == null ? '<span class="badge s-awaiting_payment plain">Quote only</span>' : money(p.price)) + '</td><td class="r num">' + s.u + '</td><td class="r num">' + money(s.r) + '</td><td class="r"><a class="btn sm" href="product.html?id=' + esc(p.id) + '" target="_blank" rel="noopener">View</a></td></tr>';
+          '<td class="r strong">' + (p.price == null ? '<span class="badge s-awaiting_payment plain">Quote only</span>' : money(p.price)) + '</td><td class="r num">' + s.u + '</td><td class="r num">' + money(s.r) + '</td><td class="r"><a class="btn sm" href="/product?id=' + esc(p.id) + '" target="_blank" rel="noopener">View</a></td></tr>';
       }).join('') +
       (stats.ai ? '<tr><td><b>Designed on site</b><span class="sub">Custom crossback from the design page</span></td><td class="hide-sm">custom</td><td class="hide-sm"></td><td class="r strong">' + money(119) + '</td><td class="r num">' + stats.ai.u + '</td><td class="r num">' + money(stats.ai.r) + '</td><td></td></tr>' : '') +
       '</tbody></table></div><div class="card-f" style="justify-content:flex-start"><span class="muted" style="font-size:13px">Engraving adds $15 per apron. Shipping is free over $99, $10 in the US below that, and quoted for other countries.</span></div></div>');
@@ -818,7 +818,7 @@
     sec = sec || 'site';
     if (sec === 'store' && !window.CLA) sec = 'site';
     var known = SET_TABS.some(function (t) { return t[0] === sec; }); if (!known) sec = 'site';
-    view(ph('Settings', '', '<a class="btn" href="index.html" target="_blank" rel="noopener">' + icon('ext') + 'View website</a>') + '<div class="set-grid"><nav class="set-nav" aria-label="Settings sections">' + SET_TABS.map(function (t) { return '<a href="#settings/' + t[0] + '" class="' + (sec === t[0] ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</nav><div class="set-sec">' + setBody(sec) + '</div></div>');
+    view(ph('Settings', '', '<a class="btn" href="/" target="_blank" rel="noopener">' + icon('ext') + 'View website</a>') + '<div class="set-grid"><nav class="set-nav" aria-label="Settings sections">' + SET_TABS.map(function (t) { return '<a href="#settings/' + t[0] + '" class="' + (sec === t[0] ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</nav><div class="set-sec">' + setBody(sec) + '</div></div>');
     var root = $('.set-sec');
 
     // image pickers

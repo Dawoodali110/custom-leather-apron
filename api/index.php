@@ -87,7 +87,7 @@ case 'POST order': {
     if ($cfg['notify_orders'] === '1') {
         $ok = send_mail($cfg['notify_email'], "New order $no — " . $f['first_name'] . ' ' . $f['last_name'] . " ($totTxt)",
             "New order $no\n\n$summary\n\nCustomer: " . $f['first_name'] . ' ' . $f['last_name'] . "\nEmail: " . $f['email'] . ($f['phone'] ? "\nPhone: " . $f['phone'] : '') .
-            "\n\nShip to:\n$addr" . ($f['notes'] ? "\n\nNotes: " . $f['notes'] : '') . "\n\nOpen it in the dashboard: https://" . ($_SERVER['HTTP_HOST'] ?? '') . "/admin.html#orders/$oid", $f['email']);
+            "\n\nShip to:\n$addr" . ($f['notes'] ? "\n\nNotes: " . $f['notes'] : '') . "\n\nOpen it in the dashboard: https://" . ($_SERVER['HTTP_HOST'] ?? '') . "/admin#orders/$oid", $f['email']);
         order_event($oid, 'email', $ok ? 'Store notified at ' . $cfg['notify_email'] : 'Store notification email failed');
     }
     if ($cfg['customer_confirmation'] === '1') {
@@ -117,7 +117,7 @@ case 'POST pay/confirm': {
 case 'GET pay/paypal_return': {
     $o = order_by('order_no', s1($_GET['order'] ?? '', 30));
     $ok = $o && $o['payment_method'] === 'paypal' && hash_equals((string)$o['payment_ref'], s1($_GET['token'] ?? '', 60)) && check_payment($o, 'capture');
-    header('Location: ' . site_url() . '/checkout.html?return=paypal&order=' . rawurlencode($o['order_no'] ?? '') . ($ok ? '' : '&failed=1'), true, 302);
+    header('Location: ' . site_url() . '/checkout?return=paypal&order=' . rawurlencode($o['order_no'] ?? '') . ($ok ? '' : '&failed=1'), true, 302);
     exit;
 }
 
@@ -208,7 +208,7 @@ case 'POST message': {
         send_mail($cfg['notify_email'], 'New message' . ($m['topic'] ? ' (' . $m['topic'] . ')' : '') . ' — ' . $m['name'],
             "From: {$m['name']} <{$m['email']}>" . ($m['phone'] ? "\nPhone: {$m['phone']}" : '') . ($m['business'] ? "\nBusiness: {$m['business']}" : '') .
             ($m['quantity'] ? "\nQuantity: {$m['quantity']}" : '') . ($m['order_no'] ? "\nOrder: {$m['order_no']}" : '') . ($m['attachment_name'] ? "\nLogo file: {$m['attachment_name']} (customer will email it)" : '') .
-            "\n\n{$m['message']}\n\nReply in the dashboard: https://" . ($_SERVER['HTTP_HOST'] ?? '') . "/admin.html#messages/$id", $m['email']);
+            "\n\n{$m['message']}\n\nReply in the dashboard: https://" . ($_SERVER['HTTP_HOST'] ?? '') . "/admin#messages/$id", $m['email']);
     }
     out(['ok' => true]);
 }

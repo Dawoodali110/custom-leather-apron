@@ -15,7 +15,7 @@ function order_lines(array $o): array {
     if ((float)$o['shipping'] > 0) $lines[] = ['name' => 'Shipping', 'qty' => 1, 'unit' => (float)$o['shipping']];
     return $lines;
 }
-function return_url(string $provider, string $orderNo): string { return site_url() . '/checkout.html?return=' . $provider . '&order=' . rawurlencode($orderNo); }
+function return_url(string $provider, string $orderNo): string { return site_url() . '/checkout?return=' . $provider . '&order=' . rawurlencode($orderNo); }
 
 /**
  * Start an online payment for an order.
@@ -26,7 +26,7 @@ function start_payment(string $method, array $o): array {
     try {
         if ($method === 'stripe') {
             $f = ['mode' => 'payment', 'customer_email' => $o['email'], 'client_reference_id' => $o['order_no'], 'metadata[order_no]' => $o['order_no'],
-                'success_url' => return_url('stripe', $o['order_no']) . '&session_id={CHECKOUT_SESSION_ID}', 'cancel_url' => site_url() . '/checkout.html?cancelled=' . rawurlencode($o['order_no'])];
+                'success_url' => return_url('stripe', $o['order_no']) . '&session_id={CHECKOUT_SESSION_ID}', 'cancel_url' => site_url() . '/checkout?cancelled=' . rawurlencode($o['order_no'])];
             foreach (order_lines($o) as $n => $l) {
                 $f["line_items[$n][quantity]"] = $l['qty'];
                 $f["line_items[$n][price_data][currency]"] = 'usd';
@@ -61,7 +61,7 @@ function start_payment(string $method, array $o): array {
                 'amount' => ['currency_code' => 'USD', 'value' => number_format($itemTotal + $ship, 2, '.', ''), 'breakdown' => ['item_total' => ['currency_code' => 'USD', 'value' => number_format($itemTotal, 2, '.', '')], 'shipping' => ['currency_code' => 'USD', 'value' => number_format($ship, 2, '.', '')]]],
                 'items' => $items]],
                 'application_context' => ['brand_name' => mb_substr($s['store_name'], 0, 127), 'user_action' => 'PAY_NOW', 'shipping_preference' => 'NO_SHIPPING',
-                    'return_url' => site_url() . '/api/?r=pay/paypal_return&order=' . rawurlencode($o['order_no']), 'cancel_url' => site_url() . '/checkout.html?cancelled=' . rawurlencode($o['order_no'])]];
+                    'return_url' => site_url() . '/api/?r=pay/paypal_return&order=' . rawurlencode($o['order_no']), 'cancel_url' => site_url() . '/checkout?cancelled=' . rawurlencode($o['order_no'])]];
             $r = http('POST', $base . '/v2/checkout/orders', ['Authorization: Bearer ' . $tok, 'Content-Type: application/json'], json_encode($body));
             $url = '';
             foreach ($r['json']['links'] ?? [] as $l) if (($l['rel'] ?? '') === 'approve' || ($l['rel'] ?? '') === 'payer-action') $url = $l['href'];
@@ -132,7 +132,7 @@ function mark_paid(array $o, string $provider, float $amount, string $ref): void
     order_event((int)$o['id'], 'payment', "Payment received via $provider: " . money($amount) . ($ref ? " (ref $ref)" : ''));
     if ($status !== $fresh['status']) order_event((int)$o['id'], 'status', 'Status changed from ' . str_replace('_', ' ', $fresh['status']) . ' to paid', $provider);
     $cfg = settings();
-    if ($cfg['notify_orders'] === '1') send_mail($cfg['notify_email'], "Payment received for {$o['order_no']} (" . money($amount) . ")", "Payment received via $provider for order {$o['order_no']}: " . money($amount) . "\n\nCustomer: {$o['first_name']} {$o['last_name']} <{$o['email']}>\n\nOpen it in the dashboard: " . site_url() . "/admin.html#orders/{$o['id']}");
+    if ($cfg['notify_orders'] === '1') send_mail($cfg['notify_email'], "Payment received for {$o['order_no']} (" . money($amount) . ")", "Payment received via $provider for order {$o['order_no']}: " . money($amount) . "\n\nCustomer: {$o['first_name']} {$o['last_name']} <{$o['email']}>\n\nOpen it in the dashboard: " . site_url() . "/admin#orders/{$o['id']}");
     if ($cfg['customer_confirmation'] === '1') {
         $ok = send_mail($o['email'], "Payment received — order {$o['order_no']}", "Hi {$o['first_name']},\n\nWe've received your payment of " . money($amount) . " for order {$o['order_no']}. Thank you!\n\n" .
             ((array_filter($o['items'], fn($i) => $i['engraving'] !== '')) ? "We'll email your engraving proof for approval before we engrave anything.\n\n" : "We'll start making your apron now and email you the tracking number when it ships.\n\n") . $cfg['store_name']);

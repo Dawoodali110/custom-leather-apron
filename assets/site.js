@@ -149,7 +149,7 @@
       '<div class="ap-item"><div class="ap-thumb">' + thumb + '</div><div class="ap-info"><b>' + esc(item.name) + '</b>' +
       '<span>' + esc(item.colorName || '') + (item.text ? ' · Engraving: “' + esc(item.text) + '”' : '') + '</span>' +
       '<span>Qty ' + item.qty + ' · ' + money(item.price * item.qty) + '</span></div></div>' + away +
-      '<div class="ap-actions"><a class="btn btn-outline-dark" href="cart.html">View Cart (' + count + ')</a><a class="btn btn-primary" href="checkout.html">Checkout</a></div>' +
+      '<div class="ap-actions"><a class="btn btn-outline-dark" href="/cart">View Cart (' + count + ')</a><a class="btn btn-primary" href="/checkout">Checkout</a></div>' +
       '<button type="button" class="ap-continue">Continue shopping</button>';
     document.body.appendChild(el);
     requestAnimationFrame(function () { el.classList.add('show'); });
@@ -233,21 +233,21 @@
     var el = $('#site-header'); if (!el) return;
     var active = document.body.getAttribute('data-page');
     var links = [
-      ['home', 'Home', 'index.html'], ['shop', 'Shop', 'shop.html', 1], ['collections', 'Collections', 'shop.html', 1],
-      ['customize', 'Customize', 'product.html', 1], ['ai', 'Design with AI', 'design-ai.html'], ['about', 'About', 'about.html'], ['contact', 'Contact', 'contact.html']
+      ['home', 'Home', '/'], ['shop', 'Shop', '/shop', 1], ['collections', 'Collections', '/shop', 1],
+      ['customize', 'Customize', '/product', 1], ['ai', 'Design with AI', '/design-ai'], ['about', 'About', '/about'], ['contact', 'Contact', '/contact']
     ];
     el.innerHTML =
       announcementBar() +
       '<header class="site-header"><nav class="nav" aria-label="Main">' +
-        '<a class="brand" href="index.html" aria-label="Custom Leather Apron — home"><img class="brand-logo" src="assets/img/logo-light.webp" alt="Custom Leather Apron" width="900" height="334"></a>' +
+        '<a class="brand" href="/" aria-label="Custom Leather Apron — home"><img class="brand-logo" src="assets/img/logo-light.webp" alt="Custom Leather Apron" width="900" height="334"></a>' +
         '<div class="nav-links" id="nav-links">' + links.map(function (l) {
           return '<a href="' + l[2] + '"' + (l[0] === active ? ' class="active" aria-current="page"' : '') + '>' + l[1] + (l[3] ? icon('caret', 12) : '') + '</a>';
         }).join('') + '</div>' +
         '<div class="nav-icons">' +
           '<button class="icon-btn menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">' + icon('menu', 24) + '</button>' +
-          '<a class="icon-btn" href="shop.html" aria-label="Search" style="color:inherit">' + icon('search', 22) + '</a>' +
-          '<a class="icon-btn" href="contact.html" aria-label="Account" style="color:inherit">' + icon('user', 22) + '</a>' +
-          '<a class="icon-btn" href="cart.html" aria-label="Cart" style="color:inherit">' + icon('cart', 24) + '<span class="badge" data-cart-count>0</span></a>' +
+          '<a class="icon-btn" href="/shop" aria-label="Search" style="color:inherit">' + icon('search', 22) + '</a>' +
+          '<a class="icon-btn" href="/contact" aria-label="Account" style="color:inherit">' + icon('user', 22) + '</a>' +
+          '<a class="icon-btn" href="/cart" aria-label="Cart" style="color:inherit">' + icon('cart', 24) + '<span class="badge" data-cart-count>0</span></a>' +
         '</div>' +
       '</nav></header>';
     var t = $('.menu-toggle', el);
@@ -272,23 +272,23 @@
           '<form id="news-form"><label for="news-email" class="visually-hidden">Email address</label><input id="news-email" type="email" required placeholder="Enter your email address"><button type="submit">Subscribe ' + icon('arrow', 16) + '</button></form>' +
         '</div>' +
         '<div class="f-cols">' +
-          '<div style="flex:1.4 1 280px;padding-left:0;gap:18px"><a class="brand" href="index.html" aria-label="Custom Leather Apron — home"><img class="brand-logo foot" src="assets/img/logo-light.webp" alt="Custom Leather Apron" width="900" height="334" loading="lazy"></a>' +
+          '<div style="flex:1.4 1 280px;padding-left:0;gap:18px"><a class="brand" href="/" aria-label="Custom Leather Apron — home"><img class="brand-logo foot" src="assets/img/logo-light.webp" alt="Custom Leather Apron" width="900" height="334" loading="lazy"></a>' +
             '<p style="margin:0;font-size:15px;max-width:290px">Handcrafted full-grain leather aprons for chefs, barbers, woodworkers, artists and pitmasters — personalized with your logo or name and built to last for years.</p>' +
             socialLinks() + reviewLinks() + '</div>' +
-          '<div style="flex:1 1 160px;border-left:1px solid #3A2C22"><h4>Shop</h4>' + CATS.map(function (c) { return '<a href="shop.html?cat=' + c.id + '">' + c.label + '</a>'; }).join('') + '</div>' +
-          '<div style="flex:1 1 170px"><h4>Quick Links</h4><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="shop.html">Collections</a><a href="design-ai.html">Design with AI</a><a href="about.html">About Us</a><a href="contact.html">Contact Us</a></div>' +
+          '<div style="flex:1 1 160px;border-left:1px solid #3A2C22"><h4>Shop</h4>' + CATS.map(function (c) { return '<a href="/shop?cat=' + c.id + '">' + c.label + '</a>'; }).join('') + '</div>' +
+          '<div style="flex:1 1 170px"><h4>Quick Links</h4><a href="/">Home</a><a href="/shop">Shop</a><a href="/shop">Collections</a><a href="/design-ai">Design with AI</a><a href="/about">About Us</a><a href="/contact">Contact Us</a></div>' +
           '<div style="flex:1.2 1 220px"><h4>Customer Support</h4>' +
-            [['help', 'FAQs', 'index.html#faq'], ['truck', 'Shipping Policy', 'shipping.html'], ['ret', 'Returns &amp; Refunds', 'returns.html']].map(function (x) { return '<a class="ic" href="' + x[2] + '">' + icon(x[0]) + x[1] + '</a>'; }).join('') + '</div>' +
+            [['help', 'FAQs', '/#faq'], ['truck', 'Shipping Policy', '/shipping'], ['ret', 'Returns &amp; Refunds', '/returns']].map(function (x) { return '<a class="ic" href="' + x[2] + '">' + icon(x[0]) + x[1] + '</a>'; }).join('') + '</div>' +
           '<div style="flex:1.3 1 240px;border-left:1px solid #3A2C22;padding-left:32px;gap:14px"><h4>Contact Us</h4>' +
             (CONTACT.phone ? '<a class="ic" href="' + telHref(CONTACT.phone) + '">' + icon('phone') + esc(CONTACT.phone) + '</a>' : '') +
             (CONTACT.whatsapp ? '<a class="ic" href="https://wa.me/' + String(CONTACT.whatsapp).replace(/\D/g, '') + '" target="_blank" rel="noopener">' + icon('phone') + 'WhatsApp</a>' : '') +
             '<a class="ic" href="mailto:' + esc(CONTACT.email) + '">' + icon('mail') + esc(CONTACT.email) + '</a>' +
             (CONTACT.address ? '<a class="ic" href="' + mapsHref(CONTACT.address) + '" target="_blank" rel="noopener">' + icon('pin') + esc(CONTACT.address).replace(/, (?=[^,]+,[^,]+$)/, ',<br>') + '</a>' : '') +
-            '<a class="ic" href="contact.html">' + icon('help') + 'Contact form</a></div>' +
+            '<a class="ic" href="/contact">' + icon('help') + 'Contact form</a></div>' +
         '</div>' +
         '<div class="trust">' + trust.map(function (t) { return '<div><span style="color:#D9954E">' + icon(t[0], 34, ' stroke-width="1.3"') + '</span><div><b>' + t[1] + '</b><small>' + t[2] + '</small></div></div>'; }).join('') + '</div>' +
         '<div class="f-bottom"><span>© ' + new Date().getFullYear() + ' Custom Leather Apron. All rights reserved.</span>' +
-          '<nav aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="returns.html">Refund Policy</a><a href="shipping.html">Shipping Policy</a></nav>' +
+          '<nav aria-label="Legal"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/returns">Refund Policy</a><a href="/shipping">Shipping Policy</a></nav>' +
           '' +
       '</div></footer>';
     $('#news-form').addEventListener('submit', function (e) {
@@ -307,7 +307,7 @@
     var c = COLORS[p.color];
     var badge = p.tags.indexOf('new') !== -1 ? 'New' : '';
     var dots = (p.colors || [p.color]).map(function (k) { return '<i style="background:' + COLORS[k].hex + '" title="' + COLORS[k].name + '"></i>'; }).join('');
-    return '<a class="card" href="product.html?id=' + p.id + '">' +
+    return '<a class="card" href="/product?id=' + p.id + '">' +
       '<div class="img">' + (badge ? '<span class="badge-tag">' + badge + '</span>' : '') + '<span class="heart">' + icon('heart', 22) + '</span>' +
       (photoOf(p, p.color) ? '<img class="card-photo" src="' + photoOf(p, p.color) + '" alt="' + esc(p.name) + '" loading="lazy">' : apron(c.hex, c.dark)) +
       '<span class="card-cta">View options →</span></div>' +
@@ -324,7 +324,7 @@
       var t = input.value.trim().toUpperCase() || 'YOUR NAME';
       txt.textContent = t; txt.style.fontSize = Math.min(4.4, 46 / Math.max(t.length, 6)) + 'cqw';
       patch.style.backgroundColor = BG[col]; img.src = 'assets/img/ai-logo-' + col + '.webp';
-      $('#pz-go').href = 'design-ai.html' + (input.value.trim() ? '?name=' + encodeURIComponent(input.value.trim()) : '');
+      $('#pz-go').href = '/design-ai' + (input.value.trim() ? '?name=' + encodeURIComponent(input.value.trim()) : '');
     }
     input.addEventListener('input', draw);
     $$('[data-pz]').forEach(function (b) { b.addEventListener('click', function () {
@@ -373,7 +373,7 @@
         $('#guide-title').textContent = gd ? gd.h2 : gEl.__h2;
         gEl.innerHTML = gd ? gd.items.map(function (x) { return '<div><h3>' + esc(x[0]) + '</h3><p>' + esc(x[1]) + '</p></div>'; }).join('') : gEl.__all;
       }
-      setSEO({ title: withBrand(cc.title), desc: cc.meta, url: SITE + 'shop.html' + (cur === 'all' ? '' : '?cat=' + cur) });
+      setSEO({ title: withBrand(cc.title), desc: cc.meta, url: SITE + '/shop' + (cur === 'all' ? '' : '?cat=' + cur) });
       $('#cats').innerHTML = CATS.map(function (c) {
         var n = c.id === 'all' ? PRODUCTS.length : PRODUCTS.filter(function (p) { return p.cat === c.id; }).length;
         var on = c.id === cur;
@@ -405,7 +405,7 @@
     var wanted = new URLSearchParams(location.search).get('color');
     var st = { color: swatches.indexOf(wanted) !== -1 ? wanted : (swatches.indexOf(p.color) !== -1 ? p.color : swatches[0]), qty: 1, text: '', view: 0, tab: 'desc' };
     var cp = COPY[p.id] || {};
-    var pUrl = SITE + 'product.html?id=' + p.id;
+    var pUrl = SITE + '/product?id=' + p.id;
     var firstPhoto = p.photo || (p.photos && p.photos[p.color]);
     setSEO({ title: withBrand(cp.title || p.name), desc: cp.meta || p.desc, url: pUrl, image: firstPhoto ? SITE + firstPhoto.replace(/\.webp$/, '.webp') : SITE + 'assets/img/hero-banner.jpg', type: 'product' });
     // structured data for the colour shown, matching the Google Merchant feed item (id-colour, price, photo, link)
@@ -420,12 +420,12 @@
       seller: { '@type': 'OnlineStore', '@id': SITE + '#organization', name: BRAND },
       shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: p.price >= 99 ? '0.00' : '10.00', currency: 'USD' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US' },
         deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 5, unitCode: 'DAY' }, transitTime: { '@type': 'QuantitativeValue', minValue: 3, maxValue: 7, unitCode: 'DAY' } } },
-      hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 30, returnPolicyCountry: 'US', returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility', url: SITE + 'returns.html' } };
+      hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 30, returnPolicyCountry: 'US', returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility', url: SITE + '/returns' } };
     // Google treats a Product with no price, reviews or rating as an error, so quote-only aprons get no Product markup
     if (p.price != null) addJsonLd(ld, 'ld-product'); else if (document.getElementById('ld-product')) document.getElementById('ld-product').remove();
     addJsonLd({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE },
-      { '@type': 'ListItem', position: 2, name: 'Shop', item: SITE + 'shop.html' },
+      { '@type': 'ListItem', position: 2, name: 'Shop', item: SITE + '/shop' },
       { '@type': 'ListItem', position: 3, name: p.name, item: pUrl }] }, 'ld-crumbs');
     if ($('#p-long')) $('#p-long').innerHTML = '<h2 class="p-h2">About the ' + esc(p.name) + '</h2>' + (cp.long || [p.desc]).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') +
       (cp.features ? '<h3>Key features</h3><ul class="p-features">' + cp.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') +
@@ -485,10 +485,10 @@
     if (p.price == null) {
       var qtyBox = $('#p-qty') && $('#p-qty').closest('.qty'); if (qtyBox && qtyBox.parentElement) qtyBox.parentElement.classList.add('hidden');
       $('#p-add').classList.add('hidden');
-      var q = $('#p-buy'); q.outerHTML = '<a id="p-quote" class="btn btn-primary" href="contact.html?topic=custom">Request a Quote</a><p class="p-quote-note">Price on request — tell us the colour and engraving you want and we\'ll send you a quote.</p>';
+      var q = $('#p-buy'); q.outerHTML = '<a id="p-quote" class="btn btn-primary" href="/contact?topic=custom">Request a Quote</a><p class="p-quote-note">Price on request — tell us the colour and engraving you want and we\'ll send you a quote.</p>';
     } else {
     $('#p-add').addEventListener('click', function () { add(false); var b = this; b.innerHTML = icon('cart') + ' Added to Cart ✓'; setTimeout(function () { b.innerHTML = icon('cart') + ' Add to Cart'; }, 2500); });
-    $('#p-buy').addEventListener('click', function () { add(true); location.href = 'checkout.html'; });
+    $('#p-buy').addEventListener('click', function () { add(true); location.href = '/checkout'; });
     }
     draw();
   }
@@ -511,7 +511,7 @@
       $('#c-progress').innerHTML = (sub >= 99 ? '<p><b>🎉 You\'ve unlocked free shipping!</b></p>' : '<p>You\'re <b>' + money(99 - sub) + '</b> away from <b>free shipping</b></p>') +
         '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span style="width:' + pct + '%"></span></div>';
       $('#c-items').innerHTML = c.map(function (x, i) {
-        var link = x.id && x.id.indexOf('ai-') !== 0 ? 'product.html?id=' + x.id + '&color=' + x.color : 'design-ai.html';
+        var link = x.id && x.id.indexOf('ai-') !== 0 ? '/product?id=' + x.id + '&color=' + x.color : '/design-ai';
         return '<div class="cart-line">' +
           '<a class="cl-thumb" href="' + link + '">' + (x.photo ? '<img src="' + x.photo + '" alt="">' : apron(x.hex, x.dark, { mini: true })) + '</a>' +
           '<div class="cl-info"><a href="' + link + '" class="cl-name">' + esc(x.name) + '</a>' +

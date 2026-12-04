@@ -135,13 +135,13 @@ function llms_txt(): string {
     foreach (CATALOG as $id => $p) {
         $colors = implode(', ', array_map(fn($c) => COLOR_NAMES[$c] ?? ucfirst($c), array_keys($p['photos'])));
         $price = $p['price'] === null ? 'price on request (custom quote)' : '$' . number_format((float)$p['price'], 2) . ' USD';
-        $o .= "- [{$p['name']}]($u/product.html?id=$id): $price. Colours: $colors. " . str_replace(' — ', ', ', $p['desc']) . "\n";
+        $o .= "- [{$p['name']}]($u/product?id=$id): $price. Colours: $colors. " . str_replace(' — ', ', ', $p['desc']) . "\n";
     }
-    $o .= "\nEngraving of a name, logo or text adds \$15 per apron, and we email a proof for approval before engraving. Team and bulk orders get a quote: $u/contact.html\n\n";
-    $o .= "## Policies\n\n- [Shipping]($u/shipping.html): free on orders over \$99; US standard \$10 under \$99, 3–7 business days after dispatch; ships worldwide (7–21 business days).\n";
-    $o .= "- [Returns & refunds]($u/returns.html): 30-day returns on unused, non-personalized aprons; personalized aprons can't be returned unless damaged, defective or engraved incorrectly. 1-year craftsmanship warranty.\n";
-    $o .= "- [Privacy]($u/privacy.html) · [Terms]($u/terms.html)\n\n";
-    $o .= "## Pages\n\n- [Shop all aprons]($u/shop.html)\n- [Design your apron with AI]($u/design-ai.html)\n- [About us]($u/about.html)\n- [Contact]($u/contact.html)\n\n";
+    $o .= "\nEngraving of a name, logo or text adds \$15 per apron, and we email a proof for approval before engraving. Team and bulk orders get a quote: $u/contact\n\n";
+    $o .= "## Policies\n\n- [Shipping]($u/shipping): free on orders over \$99; US standard \$10 under \$99, 3–7 business days after dispatch; ships worldwide (7–21 business days).\n";
+    $o .= "- [Returns & refunds]($u/returns): 30-day returns on unused, non-personalized aprons; personalized aprons can't be returned unless damaged, defective or engraved incorrectly. 1-year craftsmanship warranty.\n";
+    $o .= "- [Privacy]($u/privacy) · [Terms]($u/terms)\n\n";
+    $o .= "## Pages\n\n- [Shop all aprons]($u/shop)\n- [Design your apron with AI]($u/design-ai)\n- [About us]($u/about)\n- [Contact]($u/contact)\n\n";
     $o .= "## Contact\n\n- Email: " . ($s['contact_email'] ?: DEFAULT_CONTACT['email']) . "\n- Phone: " . ($s['contact_phone'] ?: DEFAULT_CONTACT['phone']) . "\n- Address: " . ($s['contact_address'] ?: DEFAULT_CONTACT['address']) . "\n";
     foreach (preg_split('/\s+/', trim($s['social_links'] ?? '')) as $l) if ($l !== '') $o .= "- $l\n";
     return $o;
@@ -166,7 +166,7 @@ function merchant_feed(): string {
                 ($multi ? '    <g:item_group_id>' . $x($id) . "</g:item_group_id>\n" : '') .
                 '    <title>' . $x($p['name'] . ($multi ? " — $cname" : '')) . "</title>\n" .
                 '    <description>' . $x(str_replace(' — ', ', ', $p['desc']) . $extra) . "</description>\n" .
-                '    <link>' . $x(site_url() . '/product.html?id=' . $id . ($multi ? '&color=' . $color : '')) . "</link>\n" .
+                '    <link>' . $x(site_url() . '/product?id=' . $id . ($multi ? '&color=' . $color : '')) . "</link>\n" .
                 '    <g:image_link>' . $x(abs_url($own ?: $img)) . "</g:image_link>\n" .
                 "    <g:availability>in_stock</g:availability>\n" .
                 '    <g:price>' . number_format((float)$p['price'], 2, '.', '') . " USD</g:price>\n" .

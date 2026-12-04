@@ -46,7 +46,7 @@ function r_out(string $html, int $code = 200): void {
 }
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '';
-$page = str_ends_with($path, 'shop.html') || isset($_GET['cat']) && !isset($_GET['id']) ? 'shop' : 'product';
+$page = str_ends_with($path, '/shop') || isset($_GET['cat']) && !isset($_GET['id']) ? 'shop' : 'product';
 $site = r_site();
 $js = (string)@file_get_contents(__DIR__ . '/assets/site.js');
 
@@ -59,24 +59,24 @@ if ($page === 'shop') {
         $items = []; $i = 0;
         foreach (CATALOG as $id => $p) {
             if ($only && $p['cat'] !== $only) continue;
-            $items[] = ['@type' => 'ListItem', 'position' => ++$i, 'url' => $site . 'product.html?id=' . $id, 'name' => $p['name']];
+            $items[] = ['@type' => 'ListItem', 'position' => ++$i, 'url' => $site . 'product?id=' . $id, 'name' => $p['name']];
         }
         $ld = ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => $name, 'url' => $url,
             'isPartOf' => ['@id' => $site . '#website'], 'mainEntity' => ['@type' => 'ItemList', 'numberOfItems' => count($items), 'itemListElement' => $items]];
         return '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . "</script>\n";
     };
-    if ($cat === '' || $cat === 'all') r_out(str_replace('</head>', $list('Shop Leather Aprons', $site . 'shop.html', null) . '</head>', $html));
+    if ($cat === '' || $cat === 'all') r_out(str_replace('</head>', $list('Shop Leather Aprons', $site . 'shop', null) . '</head>', $html));
     if (!isset($cc[$cat])) r_out($html, 404);
     $c = $cc[$cat];
-    $html = r_set_head($html, r_brand($c['title']), $c['meta'], $site . 'shop.html?cat=' . $cat);
+    $html = r_set_head($html, r_brand($c['title']), $c['meta'], $site . 'shop?cat=' . $cat);
     $crumbs = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
         ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $site],
-        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => $site . 'shop.html'],
-        ['@type' => 'ListItem', 'position' => 3, 'name' => $c['h1'], 'item' => $site . 'shop.html?cat=' . $cat]]];
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => $site . 'shop'],
+        ['@type' => 'ListItem', 'position' => 3, 'name' => $c['h1'], 'item' => $site . 'shop?cat=' . $cat]]];
     $crumbJson = json_encode($crumbs, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG);
     $html = preg_replace_callback('#<script type="application/ld\+json">\{"@context":\s*"https://schema.org",\s*"@type":\s*"BreadcrumbList".*?</script>#s',
         fn() => '<script type="application/ld+json">' . $crumbJson . '</script>', $html, 1);
-    $html = str_replace('</head>', $list($c['h1'], $site . 'shop.html?cat=' . $cat, $cat) . '</head>', $html);
+    $html = str_replace('</head>', $list($c['h1'], $site . 'shop?cat=' . $cat, $cat) . '</head>', $html);
     $html = preg_replace('#(<h1 id="shop-h1"[^>]*>).*?(</h1>)#s', '$1' . r_e($c['h1']) . '$2', $html, 1);
     $html = preg_replace('#(<p id="shop-intro"[^>]*>).*?(</p>)#s', '$1' . r_e($c['intro']) . '$2', $html, 1);
     $html = preg_replace('#(<span id="shop-crumb"[^>]*>).*?(</span>)#s', '$1' . r_e($c['h1']) . '$2', $html, 1);
@@ -93,7 +93,7 @@ if ($page === 'shop') {
     foreach (CATALOG as $id => $p) {
         if ($p['cat'] !== $cat) continue;
         $img = reset($p['photos']);
-        $cards .= '<a class="card" href="product.html?id=' . r_e($id) . '"><img src="' . r_e($img) . '" alt="' . r_e($p['name']) . '" loading="lazy"><h3>' . r_e($p['name']) . '</h3><p>' .
+        $cards .= '<a class="card" href="/product?id=' . r_e($id) . '"><img src="' . r_e($img) . '" alt="' . r_e($p['name']) . '" loading="lazy"><h3>' . r_e($p['name']) . '</h3><p>' .
             ($p['price'] === null ? 'Request a quote' : '$' . number_format((float)$p['price'], 2)) . '</p></a>';
     }
     $n = substr_count($cards, 'class="card"');
@@ -115,7 +115,7 @@ $multi = count($colors) > 1;
 $color = in_array($_GET['color'] ?? '', $colors, true) ? $_GET['color'] : $colors[0];
 $cname = COLOR_NAMES[$color] ?? ucfirst($color);
 $photo = $p['photos'][$color];
-$url = $site . 'product.html?id=' . $id;
+$url = $site . 'product?id=' . $id;
 $vurl = $url . ($multi && isset($_GET['color']) ? '&color=' . $color : '');
 $title = r_brand($copy['title'] ?? $p['name']);
 $desc = $copy['meta'] ?? $p['desc'];
@@ -168,7 +168,7 @@ $faq = [
 ];
 $fq = '<h2 class="p-h2">' . $nm . ' — Questions &amp; Answers</h2><div class="faq-list">';
 foreach ($faq as $i => $q) $fq .= '<details class="pfaq"' . ($i < 2 ? ' open' : '') . '><summary>' . r_e($q[0]) . '</summary><p>' . r_e($q[1]) . '</p></details>';
-$fq .= '</div><p class="rel-more">More answers on our <a href="shipping.html">Shipping</a> and <a href="returns.html">Returns</a> pages, or <a href="contact.html">ask us directly</a>.</p>';
+$fq .= '</div><p class="rel-more">More answers on our <a href="/shipping">Shipping</a> and <a href="/returns">Returns</a> pages, or <a href="/contact">ask us directly</a>.</p>';
 $html = r_fill($html, 'p-faq', $fq);
 
 // links to the other aprons (same trade first)
@@ -176,10 +176,10 @@ $others = array_filter(CATALOG, fn($o, $k) => $k !== $id, ARRAY_FILTER_USE_BOTH)
 uasort($others, fn($a, $b) => ($b['cat'] === $p['cat']) <=> ($a['cat'] === $p['cat']));
 $rel = '<h2 class="p-h2">More Leather Aprons</h2><div class="rel-grid">';
 foreach (array_slice($others, 0, 4, true) as $k => $o) {
-    $rel .= '<a class="rel-card" href="product.html?id=' . r_e($k) . '"><img src="' . r_e(reset($o['photos'])) . '" alt="' . r_e($o['name']) . '" loading="lazy" width="300" height="315"><span>' . r_e($o['name']) .
+    $rel .= '<a class="rel-card" href="/product?id=' . r_e($k) . '"><img src="' . r_e(reset($o['photos'])) . '" alt="' . r_e($o['name']) . '" loading="lazy" width="300" height="315"><span>' . r_e($o['name']) .
         '</span><b>' . ($o['price'] === null ? 'Request a quote' : '$' . number_format((float)$o['price'], 2)) . '</b></a>';
 }
-$rel .= '</div><p class="rel-more"><a href="shop.html?cat=' . r_e($p['cat']) . '">Shop all ' . r_e($p['cat'] === 'bbq' ? 'BBQ' : ucfirst($p['cat'])) . ' aprons</a> · <a href="shop.html">Shop all leather aprons</a></p>';
+$rel .= '</div><p class="rel-more"><a href="/shop?cat=' . r_e($p['cat']) . '">Shop all ' . r_e($p['cat'] === 'bbq' ? 'BBQ' : ucfirst($p['cat'])) . ' aprons</a> · <a href="/shop">Shop all leather aprons</a></p>';
 $html = r_fill($html, 'p-related', $rel);
 
 // structured data, the same as site.js writes (id ld-product, so the script replaces it rather than adding a second one)
@@ -196,10 +196,10 @@ if ($p['price'] !== null) $ld['offers'] = ['@type' => 'Offer', 'price' => number
         'deliveryTime' => ['@type' => 'ShippingDeliveryTime', 'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 5, 'unitCode' => 'DAY'],
             'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => 3, 'maxValue' => 7, 'unitCode' => 'DAY']]],
     'hasMerchantReturnPolicy' => ['@type' => 'MerchantReturnPolicy', 'applicableCountry' => 'US', 'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
-        'merchantReturnDays' => 30, 'returnPolicyCountry' => 'US', 'returnMethod' => 'https://schema.org/ReturnByMail', 'returnFees' => 'https://schema.org/ReturnFeesCustomerResponsibility', 'url' => $site . 'returns.html']];
+        'merchantReturnDays' => 30, 'returnPolicyCountry' => 'US', 'returnMethod' => 'https://schema.org/ReturnByMail', 'returnFees' => 'https://schema.org/ReturnFeesCustomerResponsibility', 'url' => $site . 'returns']];
 $crumbs = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
     ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $site],
-    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => $site . 'shop.html'],
+    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => $site . 'shop'],
     ['@type' => 'ListItem', 'position' => 3, 'name' => $p['name'], 'item' => $url]]];
 $flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG;
 $html = str_replace('</head>', ($p['price'] !== null ? '<script type="application/ld+json" id="ld-product">' . json_encode($ld, $flags) . "</script>\n" : '') .
