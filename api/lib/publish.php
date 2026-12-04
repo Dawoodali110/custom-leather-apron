@@ -135,7 +135,7 @@ function llms_txt(): string {
     foreach (CATALOG as $id => $p) {
         $colors = implode(', ', array_map(fn($c) => COLOR_NAMES[$c] ?? ucfirst($c), array_keys($p['photos'])));
         $price = $p['price'] === null ? 'price on request (custom quote)' : '$' . number_format((float)$p['price'], 2) . ' USD';
-        $o .= "- [{$p['name']}]($u/product?id=$id): $price. Colours: $colors. " . str_replace(' — ', ', ', $p['desc']) . "\n";
+        $o .= "- [{$p['name']}]($u" . product_path($id) . "): $price. Colours: $colors. " . str_replace(' — ', ', ', $p['desc']) . "\n";
     }
     $o .= "\nEngraving of a name, logo or text adds \$15 per apron, and we email a proof for approval before engraving. Team and bulk orders get a quote: $u/contact\n\n";
     $o .= "## Policies\n\n- [Shipping]($u/shipping): free on orders over \$99; US standard \$10 under \$99, 3–7 business days after dispatch; ships worldwide (7–21 business days).\n";
@@ -166,7 +166,7 @@ function merchant_feed(): string {
                 ($multi ? '    <g:item_group_id>' . $x($id) . "</g:item_group_id>\n" : '') .
                 '    <title>' . $x($p['name'] . ($multi ? " — $cname" : '')) . "</title>\n" .
                 '    <description>' . $x(str_replace(' — ', ', ', $p['desc']) . $extra) . "</description>\n" .
-                '    <link>' . $x(site_url() . '/product?id=' . $id . ($multi ? '&color=' . $color : '')) . "</link>\n" .
+                '    <link>' . $x(site_url() . product_path($id, $multi ? $color : '')) . "</link>\n" .
                 '    <g:image_link>' . $x(abs_url($own ?: $img)) . "</g:image_link>\n" .
                 "    <g:availability>in_stock</g:availability>\n" .
                 '    <g:price>' . number_format((float)$p['price'], 2, '.', '') . " USD</g:price>\n" .

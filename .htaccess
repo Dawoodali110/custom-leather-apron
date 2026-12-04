@@ -8,17 +8,20 @@ RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^ https://customleatherapron.us%{REQUEST_URI} [L,R=301]
 
+# Product and collection pages are filled in on the server too, so search engines and AI crawlers
+# that don't run JavaScript see the real product (see render.php):
+#   /products/classic-leather-apron, /collections/leather-chef-aprons, /shop.
+# render.php also sends old addresses (/product?id=…, /shop?cat=…, .html forms) to the new ones with a 301.
+RewriteRule ^(products|collections)/[a-z0-9-]+/?$ render.php [L]
+RewriteCond %{QUERY_STRING} (^|&)id=
+RewriteRule ^product(\.html)?$ render.php [L]
+RewriteRule ^shop(\.html)?$ render.php [L]
+
 # Old .html addresses move permanently to the clean ones (query kept): /shop.html?cat=chef → /shop?cat=chef
 RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
 RewriteRule ^index\.html$ / [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+([A-Za-z0-9-]+)\.html[\s?] [NC]
 RewriteRule ^([A-Za-z0-9-]+)\.html$ /$1 [R=301,L]
-
-# Product and category pages are filled in on the server too, so search engines and AI crawlers
-# that don't run JavaScript see the real product (see render.php)
-RewriteCond %{QUERY_STRING} (^|&)id=[A-Za-z0-9-]+
-RewriteRule ^product$ render.php [L]
-RewriteRule ^shop$ render.php [L]
 
 # Clean URLs: serve /shop from shop.html, /about from about.html, and so on
 RewriteCond %{REQUEST_FILENAME} !-f
