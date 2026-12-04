@@ -76,7 +76,7 @@ if ($page === 'shop') {
     $cat = preg_replace('/[^a-z]/', '', strtolower((string)($_GET['cat'] ?? '')));
     $cc = r_js_obj($js, 'CAT_COPY');
     // structured data: what's listed on this page, and where it sits in the site
-    $list = function (string $name, string $url, ?string $only) use ($site): string {
+    $list = function (string $name, string $url, ?string $only) use ($site, $base): string {
         $items = []; $i = 0;
         foreach (CATALOG as $id => $p) {
             if ($only && $p['cat'] !== $only) continue;
@@ -100,7 +100,7 @@ if ($page === 'shop') {
     $html = str_replace('</head>', $list($c['h1'], $base . collection_path($cat), $cat) . '</head>', $html);
     $html = preg_replace('#(<h1 id="shop-h1"[^>]*>).*?(</h1>)#s', '$1' . r_e($c['h1']) . '$2', $html, 1);
     $html = preg_replace('#(<p id="shop-intro"[^>]*>).*?(</p>)#s', '$1' . r_e($c['intro']) . '$2', $html, 1);
-    $html = preg_replace('#(<span id="shop-crumb"[^>]*>).*?(</span>)#s', '$1' . r_e($c['h1']) . '$2', $html, 1);
+    $html = preg_replace('#(<nav class="crumbs" id="shop-crumbs"[^>]*>).*?(</nav>)#s', '$1<a href="/">Home</a><span aria-hidden="true">›</span><a href="/shop">Shop</a><span aria-hidden="true">›</span><span id="shop-crumb" style="color:var(--ink)">' . r_e($c['h1']) . '</span>$2', $html, 1);
     $g = r_js_obj($js, 'CAT_GUIDE')[$cat] ?? null;
     if ($g) {
         $html = preg_replace('#(<h2 id="guide-title"[^>]*>).*?(</h2>)#s', '$1' . r_e($g['h2']) . '$2', $html, 1);
@@ -144,6 +144,8 @@ $canvas = stripos($p['desc'], 'canvas') !== false;
 
 $html = r_set_head($html, $title, $desc, $url, $site . $photo);
 $html = r_fill($html, 'p-crumb', r_e($p['name']));
+$catName = (r_js_obj($js, 'CAT_COPY')[$p['cat']]['h1'] ?? 'Shop');
+$html = str_replace('<a id="p-catcrumb" href="/shop"></a>', '<a id="p-catcrumb" href="' . r_e(collection_path($p['cat'])) . '">' . r_e($catName) . '</a>', $html);
 $html = r_fill($html, 'p-name', r_e($p['name']));
 $html = r_fill($html, 'p-price', $p['price'] === null ? 'Request a quote' : '$' . number_format((float)$p['price'], 2));
 $html = r_fill($html, 'p-desc', r_e($copy['intro'] ?? $p['desc']));
@@ -221,7 +223,8 @@ if ($p['price'] !== null) $ld['offers'] = ['@type' => 'Offer', 'price' => number
 $crumbs = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
     ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $site],
     ['@type' => 'ListItem', 'position' => 2, 'name' => 'Shop', 'item' => $site . 'shop'],
-    ['@type' => 'ListItem', 'position' => 3, 'name' => $p['name'], 'item' => $url]]];
+    ['@type' => 'ListItem', 'position' => 3, 'name' => $catName, 'item' => $base . collection_path($p['cat'])],
+    ['@type' => 'ListItem', 'position' => 4, 'name' => $p['name'], 'item' => $url]]];
 $flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG;
 $html = str_replace('</head>', ($p['price'] !== null ? '<script type="application/ld+json" id="ld-product">' . json_encode($ld, $flags) . "</script>\n" : '') .
     '<script type="application/ld+json" id="ld-crumbs">' . json_encode($crumbs, $flags) . "</script>\n</head>", $html);

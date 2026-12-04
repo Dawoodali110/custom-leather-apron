@@ -371,7 +371,7 @@
     }
     function draw() {
       var cc = CAT_COPY[cur] || CAT_COPY.all;
-      if ($('#shop-h1')) { $('#shop-h1').textContent = cc.h1; $('#shop-intro').textContent = cc.intro; $('#shop-crumb').textContent = cur === 'all' ? 'Shop' : cc.h1; }
+      if ($('#shop-h1')) { $('#shop-h1').textContent = cc.h1; $('#shop-intro').textContent = cc.intro; if ($('#shop-crumbs')) $('#shop-crumbs').innerHTML = '<a href="/">Home</a><span aria-hidden="true">›</span>' + (cur === 'all' ? '<span id="shop-crumb" style="color:var(--ink)">Shop</span>' : '<a href="/shop">Shop</a><span aria-hidden="true">›</span><span id="shop-crumb" style="color:var(--ink)">' + esc(cc.h1) + '</span>'); }
       var gd = CAT_GUIDE[cur], gEl = $('#shop-guide');
       if (gEl) {
         if (gEl.__all == null) { gEl.__all = gEl.innerHTML; gEl.__h2 = $('#guide-title').textContent; }
@@ -427,13 +427,14 @@
       seller: { '@type': 'OnlineStore', '@id': SITE + '#organization', name: BRAND },
       shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: p.price >= 99 ? '0.00' : '10.00', currency: 'USD' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'US' },
         deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 5, unitCode: 'DAY' }, transitTime: { '@type': 'QuantitativeValue', minValue: 3, maxValue: 7, unitCode: 'DAY' } } },
-      hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 30, returnPolicyCountry: 'US', returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility', url: SITE + '/returns' } };
+      hasMerchantReturnPolicy: { '@type': 'MerchantReturnPolicy', applicableCountry: 'US', returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 30, returnPolicyCountry: 'US', returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility', url: SITE + 'returns' } };
     // Google treats a Product with no price, reviews or rating as an error, so quote-only aprons get no Product markup
     if (p.price != null) addJsonLd(ld, 'ld-product'); else if (document.getElementById('ld-product')) document.getElementById('ld-product').remove();
     addJsonLd({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE },
-      { '@type': 'ListItem', position: 2, name: 'Shop', item: SITE + '/shop' },
-      { '@type': 'ListItem', position: 3, name: p.name, item: pUrl }] }, 'ld-crumbs');
+      { '@type': 'ListItem', position: 2, name: 'Shop', item: SITE + 'shop' },
+      { '@type': 'ListItem', position: 3, name: (CAT_COPY[p.cat] || CAT_COPY.all).h1, item: SITE.replace(/\/$/, '') + cLink(p.cat) },
+      { '@type': 'ListItem', position: 4, name: p.name, item: pUrl }] }, 'ld-crumbs');
     if ($('#p-long')) $('#p-long').innerHTML = '<h2 class="p-h2">About the ' + esc(p.name) + '</h2>' + (cp.long || [p.desc]).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') +
       (cp.features ? '<h3>Key features</h3><ul class="p-features">' + cp.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' : '') +
       (cp.best ? '<p class="p-best"><b>Perfect for:</b> ' + esc(cp.best) + '</p>' : '');
@@ -441,6 +442,7 @@
     if ($('#p-specs')) $('#p-specs').innerHTML = SPECS.map(function (r) { if (canvasBody && r[0] === 'Leather') r = ['Materials', 'Waxed-canvas body with full-grain leather tool pockets']; return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') +
       (p.colors ? '<dt>Colours</dt><dd>' + p.colors.map(function (c) { return COLORS[c].name; }).join(', ') + '</dd>' : '');
     $('#p-name').textContent = p.name; $('#p-crumb').textContent = p.name;
+    if ($('#p-catcrumb')) { $('#p-catcrumb').textContent = (CAT_COPY[p.cat] || CAT_COPY.all).h1; $('#p-catcrumb').setAttribute('href', cLink(p.cat)); }
     $('#p-desc').textContent = cp.intro || p.desc;
     function price() { return p.price == null ? null : p.price + (st.text.trim() ? ENGRAVE_FEE : 0); }
     function draw() {
