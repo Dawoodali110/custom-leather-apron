@@ -4,7 +4,7 @@ declare(strict_types=1);
 if (!defined('CLA_API')) { http_response_code(403); exit; }
 
 const DEFAULT_SITE_URL = 'https://customleatherapron.us';
-const DEFAULT_CONTACT = ['email' => 'sales@customleatherapron.com', 'phone' => '(424) 531-3585', 'address' => '2638 28th St W, Rosamond, CA 93560'];
+const DEFAULT_CONTACT = ['email' => 'sales@customleatherapron.us', 'phone' => '(424) 531-3585', 'address' => '2638 28th St W, Rosamond, CA 93560'];
 
 /** Keys that are never sent back to the browser. */
 const SECRET_KEYS = ['stripe_secret', 'stripe_webhook_secret', 'square_token', 'square_webhook_key', 'paypal_client_id', 'paypal_secret', 'smtp_pass', 'openai_key'];

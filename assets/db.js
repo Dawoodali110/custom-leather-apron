@@ -17,7 +17,7 @@
 
   window.CLADB = {
     live: LIVE,
-    notifyEmail: 'sales@customleatherapron.com',
+    notifyEmail: 'sales@customleatherapron.us',
     submitOrder: function (o) { return post('order', o); },
     submitMessage: function (m) { return post('message', m); },
     subscribe: function (email, source) { return post('subscribe', { email: email, source: source || 'footer' }); }

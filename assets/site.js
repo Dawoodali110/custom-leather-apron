@@ -37,7 +37,7 @@
       if (!p.photos && ph[p.id + ':' + p.color]) p.photo = ph[p.id + ':' + p.color];
     });
   })();
-  var CONTACT = Object.assign({ email: 'sales@customleatherapron.com', phone: '(424) 531-3585', address: '2638 28th St W, Rosamond, CA 93560' }, (function (c) { var o = {}; Object.keys(c || {}).forEach(function (k) { if (c[k]) o[k] = c[k]; }); return o; })(CFG.contact));
+  var CONTACT = Object.assign({ email: 'sales@customleatherapron.us', phone: '(424) 531-3585', address: '2638 28th St W, Rosamond, CA 93560' }, (function (c) { var o = {}; Object.keys(c || {}).forEach(function (k) { if (c[k]) o[k] = c[k]; }); return o; })(CFG.contact));
   function telHref(p) { var d = String(p).replace(/[^\d+]/g, ''); if (d && d[0] !== '+') d = (d.length === 10 ? '+1' : '+') + d; return 'tel:' + d; }
   function mapsHref(a) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a).replace(/%20/g, '+').replace(/%2C/g, ','); }
   function track(kind, data) {

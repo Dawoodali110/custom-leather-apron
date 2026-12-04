@@ -550,7 +550,7 @@
       '<table><thead><tr><th>Item</th><th class="c">Qty</th>' + (inv ? '<th class="r">Price</th><th class="r">Amount</th>' : '<th class="c">Packed</th>') + '</tr></thead><tbody>' + rows + '</tbody></table>' +
       (inv ? '<div class="tot"><div><span>Subtotal</span><span>' + money(o.subtotal) + '</span></div><div><span>Shipping</span><span>' + (o.shipping == null ? 'To be quoted' : o.shipping === 0 ? 'Free' : money(o.shipping)) + '</span></div><div class="g"><span>Total</span><span>' + money(o.total) + '</span></div></div>' : '') +
       (o.notes && !inv ? '<p><b>Customer note:</b> ' + esc(o.notes) + '</p>' : '') +
-      '<div class="foot">Thank you for your order. Questions? Email ' + esc(S.settings.reply_to || 'sales@customleatherapron.com') + ' or call (424) 531-3585.</div>' +
+      '<div class="foot">Thank you for your order. Questions? Email ' + esc(S.settings.reply_to || 'sales@customleatherapron.us') + ' or call (424) 531-3585.</div>' +
       '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>';
     var w = window.open('', '_blank'); if (!w) { toast('Allow pop-ups for this site to print', true); return; }
     w.document.open(); w.document.write(html); w.document.close();
