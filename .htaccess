@@ -17,11 +17,18 @@ RewriteCond %{QUERY_STRING} (^|&)id=
 RewriteRule ^product(\.html)?$ render.php [L]
 RewriteRule ^shop(\.html)?$ render.php [L]
 
+# Direct links to the article files move to their /blog/<name> address
+RewriteCond %{THE_REQUEST} \s/+blog-posts/([a-z0-9-]+)\.html[\s?] [NC]
+RewriteRule ^blog-posts/([a-z0-9-]+)\.html$ /blog/$1 [R=301,L]
+
 # Old .html addresses move permanently to the clean ones (query kept): /shop.html?cat=chef → /shop?cat=chef
 RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
 RewriteRule ^index\.html$ / [R=301,L]
 RewriteCond %{THE_REQUEST} \s/+([A-Za-z0-9-]+)\.html[\s?] [NC]
 RewriteRule ^([A-Za-z0-9-]+)\.html$ /$1 [R=301,L]
+
+# Blog articles: /blog/<name> is served from blog-posts/<name>.html
+RewriteRule ^blog/([a-z0-9-]+)/?$ blog-posts/$1.html [L]
 
 # Clean URLs: serve /shop from shop.html, /about from about.html, and so on
 RewriteCond %{REQUEST_FILENAME} !-f

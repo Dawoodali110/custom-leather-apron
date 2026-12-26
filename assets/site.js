@@ -239,12 +239,12 @@
     var active = document.body.getAttribute('data-page');
     var links = [
       ['home', 'Home', '/'], ['shop', 'Shop', '/shop', 1], ['collections', 'Collections', '/shop', 1],
-      ['customize', 'Customize', '/product', 1], ['ai', 'Design with AI', '/design-ai'], ['about', 'About', '/about'], ['contact', 'Contact', '/contact']
+      ['customize', 'Customize', '/product', 1], ['ai', 'Design with AI', '/design-ai'], ['about', 'About', '/about'], ['blog', 'Blog', '/blog'], ['contact', 'Contact', '/contact']
     ];
     el.innerHTML =
       announcementBar() +
       '<header class="site-header"><nav class="nav" aria-label="Main">' +
-        '<a class="brand" href="/" aria-label="Custom Leather Apron — home"><img class="brand-logo" src="assets/img/logo-light.webp" alt="Custom Leather Apron" width="900" height="334"></a>' +
+        '<a class="brand" href="/" aria-label="Custom Leather Apron — home"><img class="brand-logo" src="/assets/img/logo-light.webp" alt="Custom Leather Apron" width="900" height="334"></a>' +
         '<div class="nav-links" id="nav-links">' + links.map(function (l) {
           return '<a href="' + l[2] + '"' + (l[0] === active ? ' class="active" aria-current="page"' : '') + '>' + l[1] + (l[3] ? icon('caret', 12) : '') + '</a>';
         }).join('') + '</div>' +
@@ -277,11 +277,11 @@
           '<form id="news-form"><label for="news-email" class="visually-hidden">Email address</label><input id="news-email" type="email" required placeholder="Enter your email address"><button type="submit">Subscribe ' + icon('arrow', 16) + '</button></form>' +
         '</div>' +
         '<div class="f-cols">' +
-          '<div style="flex:1.4 1 280px;padding-left:0;gap:18px"><a class="brand" href="/" aria-label="Custom Leather Apron — home"><img class="brand-logo foot" src="assets/img/logo-light.webp" alt="Custom Leather Apron" width="900" height="334" loading="lazy"></a>' +
+          '<div style="flex:1.4 1 280px;padding-left:0;gap:18px"><a class="brand" href="/" aria-label="Custom Leather Apron — home"><img class="brand-logo foot" src="/assets/img/logo-light.webp" alt="Custom Leather Apron" width="900" height="334" loading="lazy"></a>' +
             '<p style="margin:0;font-size:15px;max-width:290px">Handcrafted full-grain leather aprons for chefs, barbers, woodworkers, artists and pitmasters — personalized with your logo or name and built to last for years.</p>' +
             socialLinks() + reviewLinks() + '</div>' +
           '<div style="flex:1 1 160px;border-left:1px solid #3A2C22"><h4>Shop</h4>' + CATS.map(function (c) { return '<a href="' + cLink(c.id) + '">' + c.label + '</a>'; }).join('') + '</div>' +
-          '<div style="flex:1 1 170px"><h4>Quick Links</h4><a href="/">Home</a><a href="/shop">Shop</a><a href="/shop">Collections</a><a href="/design-ai">Design with AI</a><a href="/about">About Us</a><a href="/contact">Contact Us</a></div>' +
+          '<div style="flex:1 1 170px"><h4>Quick Links</h4><a href="/">Home</a><a href="/shop">Shop</a><a href="/shop">Collections</a><a href="/design-ai">Design with AI</a><a href="/about">About Us</a><a href="/blog">Blog</a><a href="/contact">Contact Us</a></div>' +
           '<div style="flex:1.2 1 220px"><h4>Customer Support</h4>' +
             [['help', 'FAQs', '/#faq'], ['truck', 'Shipping Policy', '/shipping'], ['ret', 'Returns &amp; Refunds', '/returns']].map(function (x) { return '<a class="ic" href="' + x[2] + '">' + icon(x[0]) + x[1] + '</a>'; }).join('') + '</div>' +
           '<div style="flex:1.3 1 240px;border-left:1px solid #3A2C22;padding-left:32px;gap:14px"><h4>Contact Us</h4>' +
@@ -749,7 +749,7 @@
     var apply = function (blocked) {
       if (!blocked) return;
       document.body.innerHTML = '<main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:Inter,system-ui,sans-serif;background:#16120F;color:#F4EFE8">' +
-        '<div style="max-width:480px"><img src="assets/img/logo-light.webp" alt="Custom Leather Apron" style="height:64px;width:auto;margin-bottom:24px"><h1 style="font-size:24px;margin:0 0 10px">Sorry, our store isn’t available in your region</h1>' +
+        '<div style="max-width:480px"><img src="/assets/img/logo-light.webp" alt="Custom Leather Apron" style="height:64px;width:auto;margin-bottom:24px"><h1 style="font-size:24px;margin:0 0 10px">Sorry, our store isn’t available in your region</h1>' +
         '<p style="color:#CFC3B4;margin:0">If you think this is a mistake, email us at <a style="color:#E0A372" href="mailto:' + esc(CONTACT.email) + '">' + esc(CONTACT.email) + '</a>.</p></div></main>';
     };
     var cached = null; try { cached = sessionStorage.getItem('cla_geo'); } catch (e) { /* ignore */ }

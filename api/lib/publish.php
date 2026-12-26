@@ -142,6 +142,7 @@ function llms_txt(): string {
     $o .= "- [Returns & refunds]($u/returns): 30-day returns on unused, non-personalized aprons; personalized aprons can't be returned unless damaged, defective or engraved incorrectly. 1-year craftsmanship warranty.\n";
     $o .= "- [Privacy]($u/privacy) · [Terms]($u/terms)\n\n";
     $o .= "## Pages\n\n- [Shop all aprons]($u/shop)\n- [Design your apron with AI]($u/design-ai)\n- [About us]($u/about)\n- [Contact]($u/contact)\n\n";
+    $o .= "## Blog\n\n- [How to clean and care for a leather apron]($u/blog/leather-apron-care-guide)\n- [Leather vs canvas aprons: which should you choose?]($u/blog/leather-vs-canvas-aprons)\n- [How to choose the right leather apron for your trade]($u/blog/how-to-choose-a-leather-apron)\n- [All articles]($u/blog)\n\n";
     $o .= "## Contact\n\n- Email: " . ($s['contact_email'] ?: DEFAULT_CONTACT['email']) . "\n- Phone: " . ($s['contact_phone'] ?: DEFAULT_CONTACT['phone']) . "\n- Address: " . ($s['contact_address'] ?: DEFAULT_CONTACT['address']) . "\n";
     foreach (preg_split('/\s+/', trim($s['social_links'] ?? '')) as $l) if ($l !== '') $o .= "- $l\n";
     return $o;
