@@ -50,8 +50,9 @@ function publish(): array {
     $social = $s['social_links'] ? explode("\n", $s['social_links']) : [];
 
     // 2) every public page
-    foreach (glob("$root/*.html") as $file) {
+    foreach (array_merge(glob("$root/*.html"), glob("$root/blog-posts/*.html") ?: []) as $file) {
         $name = basename($file);
+        $isPost = basename(dirname($file)) === 'blog-posts';
         $html = file_get_contents($file);
         if ($html === false) { $fail[] = $name; continue; }
         $orig = $html;
@@ -61,7 +62,7 @@ function publish(): array {
             if (strpos($html, 'assets/site-settings.js') === false) $html = preg_replace('#(<script src="assets/config\.js[^"]*" defer></script>)#', '$1' . "\n" . '<script src="assets/site-settings.js?v=' . $ver . '" defer></script>', $html, 1);
             $block = head_block($s);
             $html = strpos($html, '<!-- cla:head -->') !== false ? preg_replace('#<!-- cla:head -->.*?<!-- /cla:head -->#s', str_replace('$', '\$', $block), $html) : str_replace('</head>', $block . "\n</head>", $html);
-            if ($s['social_image'] && $name !== 'product.html') {
+            if ($s['social_image'] && $name !== 'product.html' && $name !== 'blog.html' && !$isPost) {
                 $img = e(abs_url($s['social_image']));
                 $html = preg_replace('#(<meta property="og:image" content=")[^"]*(")#', '${1}' . $img . '$2', $html);
                 $html = preg_replace('#(<meta name="twitter:image" content=")[^"]*(")#', '${1}' . $img . '$2', $html);
@@ -142,7 +143,7 @@ function llms_txt(): string {
     $o .= "- [Returns & refunds]($u/returns): 30-day returns on unused, non-personalized aprons; personalized aprons can't be returned unless damaged, defective or engraved incorrectly. 1-year craftsmanship warranty.\n";
     $o .= "- [Privacy]($u/privacy) · [Terms]($u/terms)\n\n";
     $o .= "## Pages\n\n- [Shop all aprons]($u/shop)\n- [Design your apron with AI]($u/design-ai)\n- [About us]($u/about)\n- [Contact]($u/contact)\n\n";
-    $o .= "## Blog\n\n- [How to clean and care for a leather apron]($u/blog/leather-apron-care-guide)\n- [Leather vs canvas aprons: which should you choose?]($u/blog/leather-vs-canvas-aprons)\n- [How to choose the right leather apron for your trade]($u/blog/how-to-choose-a-leather-apron)\n- [All articles]($u/blog)\n\n";
+    $o .= "## Blog\n\n- [How to clean and care for a leather apron]($u/blog/leather-apron-care-guide)\n- [Leather vs canvas aprons: which should you choose?]($u/blog/leather-vs-canvas-aprons)\n- [How to choose the right leather apron for your trade]($u/blog/how-to-choose-a-leather-apron)\n- [Full-grain vs top-grain vs genuine leather]($u/blog/full-grain-vs-top-grain-vs-genuine-leather)\n- [What to look for in a barber apron]($u/blog/barber-apron-guide)\n- [Woodworking apron guide]($u/blog/woodworking-apron-guide)\n- [Custom logo leather aprons for businesses]($u/blog/custom-logo-aprons-for-business)\n- [Personalized leather apron gift ideas]($u/blog/personalized-leather-apron-gift-guide)\n- [All articles]($u/blog)\n\n";
     $o .= "## Contact\n\n- Email: " . ($s['contact_email'] ?: DEFAULT_CONTACT['email']) . "\n- Phone: " . ($s['contact_phone'] ?: DEFAULT_CONTACT['phone']) . "\n- Address: " . ($s['contact_address'] ?: DEFAULT_CONTACT['address']) . "\n";
     foreach (preg_split('/\s+/', trim($s['social_links'] ?? '')) as $l) if ($l !== '') $o .= "- $l\n";
     return $o;

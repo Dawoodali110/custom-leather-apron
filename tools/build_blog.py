@@ -172,6 +172,261 @@ POSTS = [
       ('Can I add my logo to a leather apron?', 'Yes. We engrave a name, initials or logo on the chest patch for $15 per apron and email a proof for approval before engraving.'),
     ],
   },
+
+  {
+    'slug': 'full-grain-vs-top-grain-vs-genuine-leather',
+    'title': 'Full-Grain vs Top-Grain vs Genuine Leather: What\'s the Difference?',
+    'seo_title': 'Full-Grain vs Top-Grain vs Genuine Leather Explained',
+    'desc': 'What full-grain, top-grain, corrected-grain, "genuine" and bonded leather really mean, how to tell them apart, and which one makes sense for a work apron.',
+    'date': '2026-12-25', 'read': 6, 'tag': 'Leather 101',
+    'image': '/assets/img/about-craft.jpg', 'image_alt': 'Leatherworker cutting a full-grain leather hide on a workbench',
+    'sections': [
+      ('why', 'Why leather labels are confusing', """
+<p>"Full-grain", "top-grain" and "genuine leather" all sound like quality, but they describe very different materials. They come from different layers of the hide and are processed in different ways, and that decides how long a leather product lasts and how it ages. Here is what each term means, in plain language.</p>"""),
+      ('layers', 'A quick look at the hide', """
+<p>A cowhide is thick, so tanneries split it into layers. The outermost layer, the <strong>grain</strong>, has the tightest, strongest fibres and the natural surface texture. The layers underneath, the <strong>splits</strong>, have looser fibres and are weaker. Almost every leather grade comes down to two questions: which layer is used, and how much the surface is sanded, coated or embossed.</p>"""),
+      ('full', 'Full-grain leather', """
+<p>Full-grain leather keeps the entire grain layer, with the surface left intact rather than sanded smooth. Small marks, scars and variations in the grain stay visible, which is how you can recognise it.</p>
+<ul><li><strong>Strongest and most durable</strong> grade, because the tightest fibres are kept.</li>
+<li><strong>Develops a patina</strong>, darkening and softening with use.</li>
+<li><strong>Costs more</strong>, because only the best hides can be used without correcting the surface.</li></ul>"""),
+      ('top', 'Top-grain leather', """
+<p>Top-grain leather also comes from the grain layer, but the very top surface is sanded or buffed to remove imperfections, and it is often finished with a coating. The result is smoother and more uniform.</p>
+<ul><li>Still a good, durable leather and a sensible value choice.</li>
+<li>Usually a little less tough than full-grain, because some of the strongest fibres are removed.</li>
+<li>Tends to age less dramatically, since the coating limits patina.</li></ul>
+<p>You will also see <strong>corrected-grain</strong> leather: it is sanded more heavily and then embossed with an artificial grain pattern to make it look even.</p>"""),
+      ('genuine', 'What "genuine leather" really means', """
+<p>"Genuine leather" sounds like a promise of quality, but it mostly means "this is real leather" and little else. In practice the term is often used for lower layers of the hide (split leather), usually with a heavily processed and coated surface. It is real leather, but generally less durable than full-grain or top-grain.</p>"""),
+      ('bonded', 'Bonded leather', """
+<p>Bonded leather is made from leftover leather scraps and fibres glued together with an adhesive, often onto a fabric backing, and then given a coated surface. It is the cheapest option and tends to peel and crack with regular use, so it is a poor fit for anything that has to work hard, like an apron.</p>"""),
+      ('compare', 'Side-by-side comparison', """
+<div class="policy-table-wrap"><table class="policy-table">
+<thead><tr><th>Grade</th><th>Layer</th><th>Surface</th><th>Durability</th><th>Ages with a patina?</th></tr></thead>
+<tbody>
+<tr><th>Full-grain</th><td>Whole grain layer</td><td>Natural, not sanded</td><td>Highest</td><td>Yes</td></tr>
+<tr><th>Top-grain</th><td>Grain layer</td><td>Lightly sanded, often coated</td><td>High</td><td>Somewhat</td></tr>
+<tr><th>Corrected-grain</th><td>Grain layer</td><td>Heavily sanded and embossed</td><td>Medium</td><td>Little</td></tr>
+<tr><th>"Genuine" / split</th><td>Lower layers</td><td>Processed and coated</td><td>Lower</td><td>Little</td></tr>
+<tr><th>Bonded</th><td>Scraps and adhesive</td><td>Coated</td><td>Lowest</td><td>No</td></tr>
+</tbody></table></div>"""),
+      ('spot', 'How to tell them apart', """
+<ul>
+<li><strong>Look at the surface.</strong> Full-grain shows natural pores, small marks and variation. A perfectly uniform, plastic-looking surface suggests a corrected or coated leather.</li>
+<li><strong>Check the cut edges.</strong> Real leather edges look fibrous; bonded leather often shows a fabric backing.</li>
+<li><strong>Read the listing carefully.</strong> Brands using full-grain usually say so. Vague wording like "premium leather" or "genuine leather" without a grade is a hint to ask.</li>
+<li><strong>Compare prices.</strong> A leather apron priced far below others is unlikely to be full-grain.</li>
+<li><strong>Ask the seller.</strong> A maker who uses full-grain leather will happily tell you.</li>
+</ul>"""),
+      ('apron', 'Which leather is best for an apron?', """
+<p>An apron is rubbed, splashed, scraped and stretched every working day, so the strength of full-grain leather matters more here than in many other products. It holds stitches and rivets well, resists scuffs, and gets better looking as it wears. That is why every apron we make uses <a href="/shop">full-grain leather</a>, from the <a href="/products/classic-leather-apron">Classic Leather Apron</a> to the <a href="/products/chef-pro-leather-apron">Chef Pro</a>. To keep it in good shape, see our <a href="/blog/leather-apron-care-guide">leather apron care guide</a>.</p>"""),
+    ],
+    'faq': [
+      ('Is full-grain leather better than top-grain?', 'For durability and ageing, yes. Full-grain keeps the whole grain layer, so it is the strongest grade and develops a patina. Top-grain is lightly sanded and often coated, which makes it more uniform but usually a little less tough.'),
+      ('Is "genuine leather" real leather?', 'Yes, it is real leather, but the term says little about quality. It is often used for lower, split layers of the hide with a processed surface, which are generally less durable than full-grain or top-grain.'),
+      ('What is bonded leather?', 'Bonded leather is made from leather scraps and fibres glued together with an adhesive, often on a fabric backing, with a coated surface. It is the cheapest grade and tends to peel and crack with heavy use.'),
+    ],
+  },
+  {
+    'slug': 'barber-apron-guide',
+    'title': 'What to Look For in a Barber Apron',
+    'seo_title': 'Barber Apron Guide: What to Look For in a Leather Barber Apron',
+    'desc': 'Clipper sleeves, shear pockets, hair-shedding leather and cross-back straps: what makes a good barber apron, and how to keep a leather one looking sharp behind the chair.',
+    'date': '2026-12-25', 'read': 5, 'tag': 'Buying guide',
+    'image': '/assets/img/tile-barber.jpg', 'image_alt': 'Barber wearing a black leather apron in a barbershop',
+    'sections': [
+      ('why', 'Why barbers wear aprons', """
+<p>A barber apron does three jobs at once: it keeps hair, product and water off your clothes, it puts your most-used tools within reach, and it is part of how your chair looks to clients. A good one should disappear while you work and still look sharp at the end of a long day.</p>"""),
+      ('material', 'Material: why leather works behind the chair', """
+<ul>
+<li><strong>Hair doesn't cling.</strong> Cut hair sticks to many fabrics, especially textured cotton. On smooth leather it brushes off in a second.</li>
+<li><strong>Wipe-clean surface.</strong> Water splashes and most styling products can be wiped away between clients.</li>
+<li><strong>Holds sharp tools safely.</strong> Shears and razors won't poke through a leather pocket the way they can through thin fabric.</li>
+<li><strong>Looks the part.</strong> A leather apron suits a classic or modern shop and gets more character with time.</li>
+</ul>
+<p>One caution: bleach, colour and strong chemical treatments can mark leather. If you do a lot of colour work, wipe splashes off straight away, or keep a separate apron for colour sessions.</p>"""),
+      ('pockets', 'Pockets and tool storage', """
+<p>Think about what you reach for in every cut:</p>
+<ul>
+<li><strong>Clipper and trimmer sleeves</strong> that are slim and deep, so tools sit upright and don't fall out when you bend.</li>
+<li><strong>A shear pocket</strong>, ideally lined or reinforced so blades don't wear through.</li>
+<li><strong>A comb pocket</strong> and space for a neck duster or brush.</li>
+<li><strong>A towel ring or loop</strong> for a small towel within reach.</li>
+</ul>
+<p>Fewer, well-placed pockets beat lots of shallow ones that collect hair.</p>"""),
+      ('fit', 'Fit and straps', """
+<p>You are on your feet all day, so weight distribution matters. <strong>Cross-back straps</strong> spread the weight across your shoulders instead of hanging it from your neck. Look for adjustable straps with solid buckles so the bib sits close to your body; a loose apron flaps into the client's space when you lean in. The length should cover your thighs without getting in the way when you crouch to check a line.</p>"""),
+      ('brand', 'Branding your shop', """
+<p>An apron with your shop's name or logo is a small detail clients notice, and it makes a team look like a team. Engraving on a leather chest patch gives a clean, permanent mark that doesn't peel or fade. Many shops also add each barber's name. See our guide to <a href="/blog/custom-logo-aprons-for-business">custom logo aprons for businesses</a>.</p>"""),
+      ('care', 'Keeping a leather barber apron clean', """
+<ul>
+<li>Brush hair off between clients with a soft brush or dry towel.</li>
+<li>Wipe with a damp cloth at the end of the day and hang it to dry.</li>
+<li>Condition it every few months so it stays supple.</li>
+<li>Never machine-wash it.</li>
+</ul>
+<p>More detail in our <a href="/blog/leather-apron-care-guide">leather apron care guide</a>.</p>"""),
+      ('ours', 'Our barber apron', """
+<p>We designed the <a href="/products/barber-leather-apron">Barber Leather Apron</a> around these points: black full-grain leather, tan cross-back straps, slim clipper and trimmer sleeves, shear and comb pockets, and a chest patch ready for your shop's logo. Browse all <a href="/collections/leather-barber-aprons">leather barber aprons</a>.</p>"""),
+    ],
+    'faq': [
+      ('Is leather good for a barber apron?', 'Yes. Cut hair brushes off smooth leather easily, the surface wipes clean, and leather pockets hold shears and razors safely. Wipe off bleach or colour splashes straight away, as strong chemicals can mark leather.'),
+      ('What pockets does a barber apron need?', 'Slim, deep sleeves for clippers and trimmers, a reinforced shear pocket, a comb pocket and a towel loop. A few well-placed pockets are better than many shallow ones that collect hair.'),
+      ('How do I clean hair off a leather barber apron?', 'Brush it off with a soft brush or dry towel between clients, and wipe the apron with a damp cloth at the end of the day.'),
+    ],
+  },
+  {
+    'slug': 'woodworking-apron-guide',
+    'title': 'Woodworking Apron Guide: Features That Actually Matter',
+    'seo_title': 'Woodworking Apron Guide: Pockets, Straps, Materials & Safety',
+    'desc': 'Pocket layout, cross-back straps, leather or waxed canvas, and the safety point most guides skip. What to look for in a woodworking or shop apron.',
+    'date': '2026-12-25', 'read': 6, 'tag': 'Buying guide',
+    'image': '/assets/img/apron-workshop.jpg', 'image_alt': 'Leather workshop apron with tool pockets',
+    'sections': [
+      ('why', 'What a shop apron is for', """
+<p>A good shop apron keeps sawdust, glue and finish off your clothes, takes the knocks from tools and offcuts, and keeps the things you reach for most within arm's length, so you are not walking back to the bench for a pencil every five minutes.</p>"""),
+      ('pockets', 'Pocket layout', """
+<p>Before buying, empty your pockets after a shop session and look at what you actually carry. For most woodworkers that is a pencil, a small rule or square, a tape measure, a utility knife and perhaps safety glasses.</p>
+<ul>
+<li><strong>Chest pockets</strong> for pencils, a rule and a marking knife, where they are easy to grab.</li>
+<li><strong>Lower pockets</strong> for heavier items like a tape measure or a block plane.</li>
+<li><strong>A hammer loop</strong> if you do carpentry or assembly.</li>
+<li><strong>Sawdust-resistant pockets.</strong> Pockets with flaps, or ones that open to the side, fill up with dust far less than open-top pockets.</li>
+</ul>"""),
+      ('straps', 'Straps: save your neck', """
+<p>A loaded apron gets heavy. Neck-strap aprons hang all of that weight from your neck, which is tiring over a long session. <strong>Cross-back straps</strong> move the load onto your shoulders and back. Adjustable straps with solid buckles let you set the fit once and slip it on and off quickly.</p>"""),
+      ('material', 'Leather, waxed canvas or both?', """
+<ul>
+<li><strong>Full-grain leather</strong> resists sharp chisels, screws and hot shavings, lasts for many years and wipes clean.</li>
+<li><strong>Waxed canvas</strong> is lighter and cooler but wears through faster at the pockets.</li>
+<li><strong>A combination</strong> puts leather where tools rub and canvas elsewhere to save weight.</li>
+</ul>
+<p>Read more in <a href="/blog/leather-vs-canvas-aprons">leather vs canvas aprons</a>.</p>"""),
+      ('build', 'Build quality to check', """
+<ul>
+<li><strong>Rivets at pocket corners</strong>, where tools pull hardest.</li>
+<li><strong>Double stitching</strong> on pockets and strap joins.</li>
+<li><strong>Solid metal hardware</strong> rather than plastic clips.</li>
+<li><strong>The right length</strong>: long enough to protect your thighs at the bench, short enough to kneel and climb a step stool.</li>
+</ul>"""),
+      ('safety', 'A safety point most guides skip', """
+<p>Around a lathe, drill press, table saw or any spinning machine, loose straps and dangling ties can get caught. Keep straps adjusted snug, tuck in loose ends, and don't wear anything that hangs near rotating parts. An apron also isn't a replacement for proper protective equipment: wear eye and ear protection, and use the guards your machines came with.</p>"""),
+      ('ours', 'Our workshop apron', """
+<p>The <a href="/products/workshop-leather-apron">Workshop Leather Apron</a> combines a waxed-canvas body with full-grain leather tool pockets, a hammer loop, a pencil holder, a towel ring and riveted corners, with cross-back straps. Add your name or workshop logo on the chest patch. See all <a href="/collections/leather-workshop-aprons">workshop aprons</a>.</p>"""),
+    ],
+    'faq': [
+      ('What is the best material for a woodworking apron?', 'Full-grain leather lasts longest and resists sharp tools, while waxed canvas is lighter. A mix, with leather pockets on a canvas body, gives durability where it matters and saves weight.'),
+      ('Are cross-back aprons better for woodworking?', 'Yes, for most people. Cross-back straps move the weight of a loaded apron off your neck and onto your shoulders and back, which is more comfortable over a long session.'),
+      ('Is it safe to wear an apron near power tools?', 'Yes, if it fits snugly. Keep straps adjusted, tuck in loose ends and keep anything hanging away from rotating parts such as lathes and drill presses.'),
+    ],
+  },
+  {
+    'slug': 'custom-logo-aprons-for-business',
+    'title': 'Custom Logo Leather Aprons for Restaurants, Cafés and Barbershops',
+    'seo_title': 'Custom Logo Leather Aprons for Your Business: A Buyer\'s Guide',
+    'desc': 'Why branded leather aprons work for restaurants, cafés, breweries and barbershops, how engraving compares with embroidery and print, and how to prepare your logo and order for a team.',
+    'date': '2026-12-25', 'read': 6, 'tag': 'For business',
+    'image': '/assets/img/detail-patch.jpg', 'image_alt': 'Engraved logo on the leather chest patch of a brown apron',
+    'sections': [
+      ('why', 'Why branded aprons are worth it', """
+<p>Your team's aprons are on show for every customer, at the counter, behind the bar, at the chair or in an open kitchen. Matching aprons with your logo make a team look put-together, make staff easy to spot, and quietly repeat your brand in every photo customers take. A leather apron also signals the kind of quality you want people to associate with your business.</p>"""),
+      ('methods', 'Engraving, embroidery or print?', """
+<div class="policy-table-wrap"><table class="policy-table">
+<thead><tr><th>Method</th><th>Best on</th><th>Look</th><th>Lasts</th></tr></thead>
+<tbody>
+<tr><th>Engraving on a leather patch</th><td>Leather aprons</td><td>Clean, tonal, premium</td><td>Permanent; won't peel or wash out</td></tr>
+<tr><th>Embroidery</th><td>Canvas and fabric</td><td>Textured, colourful</td><td>Good, but can fray over time</td></tr>
+<tr><th>Screen or heat print</th><td>Fabric</td><td>Flat, full colour</td><td>Can crack or fade with washing</td></tr>
+</tbody></table></div>
+<p>Engraving suits logos with clear shapes and works in a single tone, which reads as understated and upmarket.</p>"""),
+      ('logo', 'Preparing your logo', """
+<ul>
+<li><strong>Send a vector file</strong> if you have one (SVG, PDF, AI or EPS). A high-resolution PNG with a transparent background also works.</li>
+<li><strong>Keep it simple.</strong> Very thin lines and tiny text can fill in at patch size. A simplified version of your logo often engraves better than the full one.</li>
+<li><strong>Think in one colour.</strong> Engraving doesn't reproduce colour gradients, so check your logo works as a single-colour mark.</li>
+<li><strong>Add names if you like.</strong> Many teams add each person's first name under the logo.</li>
+</ul>
+<p>Want to see it first? Try your logo on different colours in our <a href="/design-ai">apron designer</a>.</p>"""),
+      ('choose', 'Choosing styles and colours', """
+<ul>
+<li><strong>Kitchens and cafés:</strong> a full bib with a towel ring, such as the <a href="/products/classic-leather-apron">Classic Leather Apron</a> in five colours or the heavier <a href="/products/chef-pro-leather-apron">Chef Pro</a>.</li>
+<li><strong>Barbershops and salons:</strong> the <a href="/products/barber-leather-apron">Barber Leather Apron</a> with clipper and shear pockets.</li>
+<li><strong>Breweries, workshops and maker spaces:</strong> the <a href="/products/workshop-leather-apron">Workshop Leather Apron</a> with tool pockets.</li>
+</ul>
+<p>Darker colours like black or brown hide everyday marks best in busy back-of-house areas; lighter tan can look great front of house.</p>"""),
+      ('order', 'How ordering for a team works', """
+<ol>
+<li><strong>Tell us what you need</strong>: styles, colours, how many and your logo, through our <a href="/contact">contact form</a> (choose the bulk order topic).</li>
+<li><strong>Get a quote</strong> with pricing and a production timeline for your quantity.</li>
+<li><strong>Approve a digital proof</strong> of the engraving. Nothing is engraved until you approve it.</li>
+<li><strong>Production and shipping.</strong> Personalized aprons usually take 3–5 business days to make before shipping; we confirm the timeline for larger team orders with your quote.</li>
+</ol>"""),
+      ('budget', 'Budget and value', """
+<p>Leather aprons cost more than fabric ones up front, but they don't need replacing every year or two, and an engraved logo never fades in the wash. Over the life of the apron the cost per year often compares well, and you avoid re-ordering and re-branding. Engraving adds $15 per apron; team pricing is quoted by quantity.</p>"""),
+      ('care', 'Help your team look after them', """
+<p>Share a few simple rules with staff: brush or wipe the apron after each shift, hang it to dry instead of folding it, condition it every few months, and never put it in the washing machine. Our <a href="/blog/leather-apron-care-guide">care guide</a> is a good one to send round.</p>"""),
+    ],
+    'faq': [
+      ('Can you put my business logo on a leather apron?', 'Yes. We engrave your logo, and optionally each person\'s name, on the leather chest patch. We send a digital proof for approval before anything is engraved.'),
+      ('What file format should my logo be in?', 'A vector file (SVG, PDF, AI or EPS) is best. A high-resolution PNG with a transparent background also works. Simple, single-colour versions of a logo engrave best.'),
+      ('Do you offer bulk pricing for teams?', 'Yes. Contact us with the styles, colours and quantity you need and we will send a quote with pricing and a production timeline.'),
+    ],
+  },
+  {
+    'slug': 'personalized-leather-apron-gift-guide',
+    'title': 'Personalized Leather Apron Gift Ideas',
+    'seo_title': 'Personalized Leather Apron Gift Ideas for Cooks, Makers & More',
+    'desc': 'A personalized leather apron makes a lasting gift for home cooks, grill lovers, woodworkers, barbers and artists. Ideas for who to give it to, what to engrave and when to order.',
+    'date': '2026-12-25', 'read': 5, 'tag': 'Gift guide',
+    'image': '/assets/img/tile-bbq.jpg', 'image_alt': 'Grill cook wearing a brown leather apron at a barbecue',
+    'sections': [
+      ('why', 'Why a leather apron makes a good gift', """
+<p>Most gifts get used for a while and forgotten. A full-grain leather apron is the opposite: it is used every time they cook, build or create, and it gets better looking the more they use it. Add their name or initials and it becomes something that is clearly theirs.</p>"""),
+      ('who', 'Who it\'s perfect for', """
+<ul>
+<li><strong>The home cook</strong> who takes Sunday dinner seriously: the <a href="/products/classic-leather-apron">Classic Leather Apron</a>, in five colours.</li>
+<li><strong>The grill and BBQ lover:</strong> the <a href="/products/bbq-pitmaster-leather-apron">BBQ Pitmaster Leather Apron</a>, made to order with pockets for tongs, a brush and a thermometer.</li>
+<li><strong>The woodworker or maker</strong> with a garage workshop: the <a href="/products/workshop-leather-apron">Workshop Leather Apron</a>.</li>
+<li><strong>The professional chef:</strong> the full-bib <a href="/products/chef-pro-leather-apron">Chef Pro Leather Apron</a>.</li>
+<li><strong>The barber or stylist:</strong> the <a href="/products/barber-leather-apron">Barber Leather Apron</a>.</li>
+<li><strong>The painter or potter:</strong> the <a href="/products/artist-studio-leather-apron">Artist Studio Leather Apron</a>, made to order.</li>
+<li><strong>Someone opening a café, shop or restaurant:</strong> an apron engraved with their new business logo.</li>
+</ul>"""),
+      ('engrave', 'What to engrave', """
+<ul>
+<li>Their initials or first name</li>
+<li>A family name for the family grill master, like "The Garcia Grill"</li>
+<li>A nickname or title: "Chef Dad", "Pitmaster", "Head Baker"</li>
+<li>A business or workshop name and logo</li>
+<li>A year, like "Est. 2026", for a new home, a new business or a milestone</li>
+</ul>
+<p>Short text engraves most cleanly. Engraving adds $15, and we email you a proof before anything is engraved, so you can check the spelling.</p>"""),
+      ('occasions', 'Occasions it suits', """
+<ul>
+<li><strong>Christmas and birthdays</strong> for anyone who cooks, grills or makes things.</li>
+<li><strong>Father's Day and Mother's Day</strong>, especially for the family cook or grill master.</li>
+<li><strong>Third wedding anniversary.</strong> Leather is the traditional gift for a third anniversary.</li>
+<li><strong>Retirement</strong>, for someone finally getting time for their hobby.</li>
+<li><strong>A new business or new home.</strong></li>
+<li><strong>Graduation from culinary, barber or trade school.</strong></li>
+</ul>"""),
+      ('timing', 'Order early: timing for personalized gifts', """
+<p>Personalized aprons are made to order. Allow 3–5 business days for engraving after you approve the proof, plus shipping (3–7 business days in the US, 7–21 internationally). For holidays and birthdays, ordering two to three weeks ahead is a safe margin. See our <a href="/shipping">shipping policy</a> for details.</p>
+<p>Because personalized aprons are made just for the recipient, they can't be returned unless they arrive damaged, defective or with an engraving error on our part. That's why we send a proof first; take a moment to check it.</p>"""),
+      ('extras', 'Make it extra special', """
+<ul>
+<li>Add a small tin of leather conditioner and a note pointing to our <a href="/blog/leather-apron-care-guide">care guide</a>.</li>
+<li>Pair a cooking apron with a good knife or a favourite cookbook.</li>
+<li>Pair a workshop apron with a marking knife or a quality pencil and rule.</li>
+</ul>
+<p>Ready to choose? <a href="/shop">Shop personalized leather aprons</a>, or preview colours and text with our <a href="/design-ai">apron designer</a>.</p>"""),
+    ],
+    'faq': [
+      ('Can I personalize a leather apron as a gift?', 'Yes. We engrave a name, initials, short text or a logo on the chest patch for $15 and email a proof for you to approve first.'),
+      ('How long does a personalized leather apron take?', 'Allow 3–5 business days for engraving after you approve the proof, plus shipping: 3–7 business days in the US and 7–21 internationally.'),
+      ('Can I return a personalized apron?', 'Personalized aprons can\'t be returned unless they arrive damaged, defective or with an engraving error on our part. Non-personalized aprons can be returned within 30 days if unused.'),
+    ],
+  },
 ]
 
 
@@ -261,7 +516,7 @@ def build_post(p):
     body = ''.join(f'<section id="{sid}"><h2>{e(h)}</h2>{content.strip()}</section>\n' for sid, h, content in p['sections'])
     faq = ''.join(f'<details class="pfaq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in p['faq'])
     body += f'<section id="faq"><h2>Frequently asked questions</h2>{faq}</section>\n'
-    others = ''.join(card(o) for o in POSTS if o['slug'] != p['slug'])
+    others = ''.join(card(o) for o in [x for x in POSTS if x['slug'] != p['slug']][:3])
     out = head(f"{p['seo_title']} | Custom Leather Apron", p['desc'], url, p['image'], 'article', ld) + f'''  <section class="policy-hero post-hero">
     <img class="ph-bg" src="{p['image']}" alt="" aria-hidden="true">
     <div class="wrap">
