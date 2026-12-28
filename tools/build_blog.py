@@ -69,7 +69,7 @@ POSTS = [
     'seo_title': 'Is a Leather Apron Good for Cooking? Chef Apron Guide & Hygiene Tips',
     'desc': 'Where a leather apron shines in a kitchen, where a washable apron is the better choice, the hygiene habits food codes expect, and how to pick a chef apron that lasts.',
     'date': '2026-12-27', 'read': 7, 'tag': 'Buying guide',
-    'image': '/assets/img/tile-chef.jpg', 'image_alt': 'Chef wearing a brown leather apron in a kitchen', 'image_size': (600, 431), 'card_pos': 'center', 'hero': '/assets/img/detail-stitch.jpg',
+    'image': '/assets/img/blog-chef-apron.jpg', 'image_alt': 'Chef in whites wearing a brown leather bib apron with a thermometer in the chest pocket and a towel on the ring', 'image_size': (1600, 818), 'card_pos': 'left center', 'hero': '/assets/img/detail-stitch.jpg',
     'sections': [
       ('good', 'Where leather shines in a kitchen', """
 <p>Leather aprons have become a fixture in open kitchens, coffee bars and pizza places, and not only for the look. Full-grain leather shrugs off hot splashes from the stove, doesn't soak up oil the way cotton does, and wipes clean in seconds between tasks. It also takes years of daily use, where a cloth apron is often worn out in months.</p>
