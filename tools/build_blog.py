@@ -18,7 +18,7 @@ POSTS = [
     'seo_title': 'How to Clean & Care for a Leather Apron (Simple Guide)',
     'desc': 'Wipe it, dry it slowly, condition it every few months and never machine-wash it. A simple care routine that keeps a full-grain leather apron going for years.',
     'date': '2026-12-25', 'read': 6, 'tag': 'Care guide',
-    'image': '/assets/img/step-2.jpg', 'image_alt': 'Full-grain leather hides in brown, black, olive and oxblood with a solid brass buckle',
+    'image': '/assets/img/blog-leather-apron-care.jpg', 'image_alt': 'Brown leather apron on a workbench with a brush, cloth, leather conditioner and balm for cleaning and care', 'image_size': (1600, 819), 'card_pos': 'left center', 'hero': '/assets/img/step-2.jpg',
     'sections': [
       ('why', 'Why a little care goes a long way', '''
 <p>Full-grain leather is the outer layer of the hide, with the natural grain left on. It is tough, but it is still skin: dirt, grease, heat and repeated soaking slowly pull out the oils that keep it supple. A few minutes of care every week or two is what separates an apron that cracks in a year from one that softens, darkens and looks better the longer you wear it.</p>
@@ -495,7 +495,7 @@ def crumbs(items):
 
 def card(p):
     return f'''<a class="blog-card" href="/blog/{p['slug']}">
-  <img src="{p['image']}" alt="{e(p['image_alt'])}" loading="lazy" width="800" height="500">
+  <img src="{p['image']}" alt="{e(p['image_alt'])}" loading="lazy" width="800" height="500"{(' style="object-position:' + p['card_pos'] + '"') if p.get('card_pos') else ''}>
   <div class="bc-body"><span class="bc-tag">{e(p['tag'])}</span><h2>{e(p['title'])}</h2><p>{e(p['desc'])}</p><span class="bc-meta">{nice_date(p['date'])} · {p['read']} min read</span></div>
 </a>'''
 
@@ -518,7 +518,7 @@ def build_post(p):
     body += f'<section id="faq"><h2>Frequently asked questions</h2>{faq}</section>\n'
     others = ''.join(card(o) for o in [x for x in POSTS if x['slug'] != p['slug']][:3])
     out = head(f"{p['seo_title']} | Custom Leather Apron", p['desc'], url, p['image'], 'article', ld) + f'''  <section class="policy-hero post-hero">
-    <img class="ph-bg" src="{p['image']}" alt="" aria-hidden="true">
+    <img class="ph-bg" src="{p.get('hero', p['image'])}" alt="" aria-hidden="true">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb" style="color:#CFC3B4"><a href="/" style="color:#CFC3B4">Home</a>{SEP}<a href="/blog" style="color:#CFC3B4">Blog</a>{SEP}<span>{e(p['title'])}</span></nav>
       <span class="bc-tag light">{e(p['tag'])}</span>
@@ -533,7 +533,7 @@ def build_post(p):
       <div class="policy-box dark"><b>Built to be worn for years</b><p>Full-grain leather, solid brass and waxed stitching, engraved with your name or logo. <a href="/shop">Shop aprons →</a></p></div>
     </aside>
     <article class="policy-body doc post-body">
-      <img class="post-img" src="{p['image']}" alt="{e(p['image_alt'])}" width="1200" height="750">
+      <img class="post-img" src="{p['image']}" alt="{e(p['image_alt'])}" width="{p.get('image_size', (1200, 750))[0]}" height="{p.get('image_size', (1200, 750))[1]}"{' style="aspect-ratio:auto"' if p.get('image_size') else ''}>
 {body}      <div class="post-cta"><h2>Find your apron</h2><p>Full-grain leather aprons for chefs, barbers, makers, pitmasters and artists, with free shipping on orders over $99.</p><a class="btn btn-primary" href="/shop">Shop leather aprons</a></div>
     </article>
   </div>
