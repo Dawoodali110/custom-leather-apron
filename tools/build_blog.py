@@ -233,7 +233,7 @@ POSTS = [
     'seo_title': 'Barber Apron Guide: What to Look For in a Leather Barber Apron',
     'desc': 'Clipper sleeves, shear pockets, hair-shedding leather and cross-back straps: what makes a good barber apron, and how to keep a leather one looking sharp behind the chair.',
     'date': '2026-12-25', 'read': 5, 'tag': 'Buying guide',
-    'image': '/assets/img/tile-barber.jpg', 'image_alt': 'Barber wearing a black leather apron in a barbershop',
+    'image': '/assets/img/blog-barber-apron.jpg', 'image_alt': 'Brown leather barber apron with shears, comb, clippers and brush in its pockets on a barber chair', 'image_size': (1600, 819), 'card_pos': 'right center', 'hero': '/assets/img/tile-barber.jpg',
     'sections': [
       ('why', 'Why barbers wear aprons', """
 <p>A barber apron does three jobs at once: it keeps hair, product and water off your clothes, it puts your most-used tools within reach, and it is part of how your chair looks to clients. A good one should disappear while you work and still look sharp at the end of a long day.</p>"""),
