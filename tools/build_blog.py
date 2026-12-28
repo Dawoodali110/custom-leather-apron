@@ -18,7 +18,7 @@ POSTS = [
     'seo_title': 'BBQ Apron Guide: Leather, Pockets & Grill Safety for Pitmasters',
     'desc': 'Why leather works at the grill, why it is not fireproof, which pockets earn their place, and the clothing safety tip fire departments repeat every summer.',
     'date': '2026-12-27', 'read': 6, 'tag': 'Buying guide',
-    'image': '/assets/img/tile-bbq.jpg', 'image_alt': 'Grill cook wearing a brown leather apron at a barbecue', 'image_size': (600, 431), 'card_pos': 'center', 'hero': '/assets/img/detail-buckle.jpg',
+    'image': '/assets/img/blog-bbq-apron.jpg', 'image_alt': 'Pitmaster in a brown leather apron with tongs, fork, spatula and thermometer in its pockets beside a smoker and sliced brisket', 'image_size': (1600, 818), 'card_pos': 'left center', 'hero': '/assets/img/detail-buckle.jpg',
     'sections': [
       ('why', 'Why leather works at the grill', """
 <p>A grill throws a little of everything at you: popping fat, sauce splatter, ash when you rake coals and the odd spark from a chimney starter. Thick full-grain leather handles that well. Grease sits on the surface long enough to wipe off, a stray spark doesn't melt a hole in it the way it can in a polyester apron, and it doesn't soak up marinade like thin cotton.</p>
