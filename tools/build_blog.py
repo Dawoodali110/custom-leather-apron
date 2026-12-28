@@ -179,7 +179,7 @@ POSTS = [
     'seo_title': 'Full-Grain vs Top-Grain vs Genuine Leather Explained',
     'desc': 'What full-grain, top-grain, corrected-grain, "genuine" and bonded leather really mean, how to tell them apart, and which one makes sense for a work apron.',
     'date': '2026-12-25', 'read': 6, 'tag': 'Leather 101',
-    'image': '/assets/img/about-craft.jpg', 'image_alt': 'Leatherworker cutting a full-grain leather hide on a workbench',
+    'image': '/assets/img/blog-leather-grades.jpg', 'image_alt': 'Full-grain, top-grain and genuine leather hides side by side with their key differences', 'image_size': (1600, 818), 'card_pos': 'center', 'hero': '/assets/img/about-craft.jpg',
     'sections': [
       ('why', 'Why leather labels are confusing', """
 <p>"Full-grain", "top-grain" and "genuine leather" all sound like quality, but they describe very different materials. They come from different layers of the hide and are processed in different ways, and that decides how long a leather product lasts and how it ages. Here is what each term means, in plain language.</p>"""),
