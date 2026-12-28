@@ -326,7 +326,7 @@ POSTS = [
     'seo_title': 'Custom Logo Leather Aprons for Your Business: A Buyer\'s Guide',
     'desc': 'Why branded leather aprons work for restaurants, cafés, breweries and barbershops, how engraving compares with embroidery and print, and how to prepare your logo and order for a team.',
     'date': '2026-12-25', 'read': 6, 'tag': 'For business',
-    'image': '/assets/img/detail-patch.jpg', 'image_alt': 'Engraved logo on the leather chest patch of a brown apron',
+    'image': '/assets/img/blog-custom-logo-aprons.jpg', 'image_alt': 'Illustration of a chef, barista and barber in brown leather aprons with example engraved business logos', 'image_size': (1600, 818), 'card_pos': 'left center', 'hero': '/assets/img/detail-patch.jpg',
     'sections': [
       ('why', 'Why branded aprons are worth it', """
 <p>Your team's aprons are on show for every customer, at the counter, behind the bar, at the chair or in an open kitchen. Matching aprons with your logo make a team look put-together, make staff easy to spot, and quietly repeat your brand in every photo customers take. A leather apron also signals the kind of quality you want people to associate with your business.</p>"""),
