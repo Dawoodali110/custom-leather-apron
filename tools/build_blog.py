@@ -80,7 +80,7 @@ POSTS = [
     'seo_title': 'Leather vs Canvas Aprons: Which Is Right for Your Work?',
     'desc': 'Leather lasts longer and handles heat, sparks and sharp tools better; canvas is lighter and machine-washable. A practical comparison to help you pick.',
     'date': '2026-12-25', 'read': 5, 'tag': 'Buying guide',
-    'image': '/assets/img/tile-workshop.jpg', 'image_alt': 'Woodworker wearing a canvas and leather workshop apron with tool pockets',
+    'image': '/assets/img/blog-leather-vs-canvas.jpg', 'image_alt': 'Brown leather apron and tan canvas apron hanging side by side for comparison', 'image_size': (1600, 819), 'card_pos': 'center', 'hero': '/assets/img/tile-workshop.jpg',
     'sections': [
       ('short', 'The short answer', '''
 <p>Choose <strong>leather</strong> if you want an apron that lasts for years, shrugs off sharp tools, hot splatter and sparks better than fabric, and looks better with age. Choose <strong>canvas</strong> if you want something light and cheap that you can throw in the washing machine. Many people end up with a mix of both, like our <a href="/products/workshop-leather-apron">Workshop apron</a>: a waxed-canvas body with full-grain leather tool pockets where the wear is heaviest.</p>'''),
