@@ -129,7 +129,7 @@ POSTS = [
     'seo_title': 'How to Choose a Leather Apron: Chef, Barber, Workshop & More',
     'desc': 'Leather type, straps, pockets, length and personalization: what to look for in a leather apron, with recommendations for chefs, barbers, woodworkers, BBQ cooks and artists.',
     'date': '2026-12-25', 'read': 6, 'tag': 'Buying guide',
-    'image': '/assets/img/tile-chef.jpg', 'image_alt': 'Chef wearing a brown leather apron in a kitchen',
+    'image': '/assets/img/blog-choose-leather-apron.jpg', 'image_alt': 'Brown leather apron with tool pockets, with examples of woodworking, metalworking, pottery and culinary work', 'image_size': (1600, 818), 'card_pos': 'left center', 'hero': '/assets/img/tile-chef.jpg',
     'sections': [
       ('start', 'Start with what you do all day', '''
 <p>The best apron is the one built around your work. Before looking at colours, think about what you carry, what you need protection from, and how long you wear it. A barber needs slim sleeves for clippers and a surface hair won't cling to; a woodworker needs deep pockets and a hammer loop; a chef needs a full bib and a towel within reach.</p>'''),
