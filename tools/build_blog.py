@@ -281,7 +281,7 @@ POSTS = [
     'seo_title': 'Woodworking Apron Guide: Pockets, Straps, Materials & Safety',
     'desc': 'Pocket layout, cross-back straps, leather or waxed canvas, and the safety point most guides skip. What to look for in a woodworking or shop apron.',
     'date': '2026-12-25', 'read': 6, 'tag': 'Buying guide',
-    'image': '/assets/img/apron-workshop.jpg', 'image_alt': 'Leather workshop apron with tool pockets',
+    'image': '/assets/img/blog-woodworking-apron.jpg', 'image_alt': 'Woodworker in a brown leather shop apron with chisels, a steel rule, pencil and tape measure in its pockets', 'image_size': (1600, 819), 'card_pos': 'left center', 'hero': '/assets/img/apron-workshop.jpg',
     'sections': [
       ('why', 'What a shop apron is for', """
 <p>A good shop apron keeps sawdust, glue and finish off your clothes, takes the knocks from tools and offcuts, and keeps the things you reach for most within arm's length, so you are not walking back to the bench for a pencil every five minutes.</p>"""),
