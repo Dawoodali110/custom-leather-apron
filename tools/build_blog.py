@@ -378,7 +378,7 @@ POSTS = [
     'seo_title': 'Personalized Leather Apron Gift Ideas for Cooks, Makers & More',
     'desc': 'A personalized leather apron makes a lasting gift for home cooks, grill lovers, woodworkers, barbers and artists. Ideas for who to give it to, what to engrave and when to order.',
     'date': '2026-12-25', 'read': 5, 'tag': 'Gift guide',
-    'image': '/assets/img/tile-bbq.jpg', 'image_alt': 'Grill cook wearing a brown leather apron at a barbecue',
+    'image': '/assets/img/blog-gift-guide.jpg', 'image_alt': 'Personalized brown leather apron with an embossed name in a gift box with a gift tag', 'image_size': (1600, 818), 'card_pos': 'left center', 'hero': '/assets/img/tile-bbq.jpg',
     'sections': [
       ('why', 'Why a leather apron makes a good gift', """
 <p>Most gifts get used for a while and forgotten. A full-grain leather apron is the opposite: it is used every time they cook, build or create, and it gets better looking the more they use it. Add their name or initials and it becomes something that is clearly theirs.</p>"""),
