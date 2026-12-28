@@ -13,6 +13,149 @@ SEP = '<span aria-hidden="true">›</span>'
 
 POSTS = [
   {
+    'slug': 'bbq-apron-guide',
+    'title': 'BBQ Apron Guide: What a Pitmaster Apron Really Needs',
+    'seo_title': 'BBQ Apron Guide: Leather, Pockets & Grill Safety for Pitmasters',
+    'desc': 'Why leather works at the grill, why it is not fireproof, which pockets earn their place, and the clothing safety tip fire departments repeat every summer.',
+    'date': '2026-12-27', 'read': 6, 'tag': 'Buying guide',
+    'image': '/assets/img/tile-bbq.jpg', 'image_alt': 'Grill cook wearing a brown leather apron at a barbecue', 'image_size': (600, 431), 'card_pos': 'center', 'hero': '/assets/img/detail-buckle.jpg',
+    'sections': [
+      ('why', 'Why leather works at the grill', """
+<p>A grill throws a little of everything at you: popping fat, sauce splatter, ash when you rake coals and the odd spark from a chimney starter. Thick full-grain leather handles that well. Grease sits on the surface long enough to wipe off, a stray spark doesn't melt a hole in it the way it can in a polyester apron, and it doesn't soak up marinade like thin cotton.</p>
+<p>It also lasts. A cotton apron used every weekend is usually stained and thin within a season or two, while a looked-after leather apron darkens and softens instead.</p>"""),
+      ('not-fireproof', 'Leather is tougher, not fireproof', """
+<p>It is worth being clear about this: no everyday apron, leather included, is fire protective gear. Leather resists brief heat and sparks better than most fabrics, but it will scorch and burn if it sits against a flame or a hot grate.</p>
+<ul>
+<li>Don't lean over the grill when you open the lid or when there's a flare-up.</li>
+<li>Use long tongs and heat-resistant gloves or mitts for hot grates, vents and chimney starters.</li>
+<li>Keep the apron (and you) a step back from open flames when you are not actively cooking.</li>
+</ul>"""),
+      ('loose', 'The clothing tip fire departments repeat every summer', """
+<p>Grilling safety advice from fire services always includes the same point: loose, baggy clothing can catch fire near an open flame, and long hanging ties are part of that. Fire and safety guides specifically mention avoiding hanging shirt tails, frills and apron strings near the grill.</p>
+<p>That is one practical reason pitmasters like cross-back straps: they hold the bib close to the body, and the waist ties can be wrapped around and tied at the front so nothing dangles towards the coals. Whatever apron you wear, tuck the ends away before you light up.</p>"""),
+      ('pockets', 'Pockets and loops that earn their place', """
+<ul>
+<li><strong>Thermometer pocket.</strong> The single most useful pocket. Colour and "feel" are unreliable; USDA guidance is to check doneness with a food thermometer.</li>
+<li><strong>Tong ring or loop</strong>, so the tongs hang at your side instead of on a greasy side table.</li>
+<li><strong>Towel ring.</strong> A clean towel at your hip for hands and handles. Swap it as soon as it has touched raw meat juices.</li>
+<li><strong>Brush and spatula pockets</strong>, deep enough that tools don't fall out when you bend over the firebox.</li>
+<li><strong>A sauce or spray-bottle sleeve</strong> for long smokes where you mop or spritz every hour.</li>
+</ul>
+<p>Our <a href="/products/bbq-pitmaster-leather-apron">BBQ Pitmaster Leather Apron</a> is built around this list: pockets for a spatula, fork, brush and thermometer, a sauce-bottle sleeve and tong and towel rings.</p>"""),
+      ('temps', 'Quick reference: safe internal temperatures', """
+<p>Since the thermometer lives in your apron, here are the USDA safe minimum internal temperatures worth memorising:</p>
+<ul>
+<li><strong>Beef, pork, veal and lamb steaks, chops and roasts:</strong> 145°F (63°C), then rest for at least 3 minutes.</li>
+<li><strong>Ground meats</strong> such as burgers and sausage: 160°F (71°C).</li>
+<li><strong>All poultry</strong>, whole or in pieces, including ground chicken and turkey: 165°F (74°C).</li>
+</ul>
+<p>These are safety minimums. Brisket and pork shoulder are taken much higher for tenderness, but the minimums still apply.</p>"""),
+      ('comfort', 'Comfort on a long smoke', """
+<p>A brisket cook can run 10 hours or more, and a heavy apron hanging from a neck strap gets old fast. Cross-back straps spread the weight across your shoulders instead. Check that the bib covers you from chest to above the knee, and that you can bend, squat at the firebox and lift a cooler without the apron riding up.</p>"""),
+      ('clean', 'Cleaning off smoke and grease', """
+<p>After a cook, let the apron cool, brush off ash, then wipe it with a damp cloth. For grease spots, blot and dust a little cornstarch on overnight to draw the oil out. Hang it to dry at room temperature, away from the smoker's heat, and condition it every few months. Never put leather in a washing machine. Our <a href="/blog/leather-apron-care-guide">leather apron care guide</a> walks through it step by step.</p>
+<p>Ready to cook? See the <a href="/collections/leather-bbq-aprons">BBQ apron collection</a>, or add a name or nickname like "Pitmaster" to the chest patch.</p>
+<p class="post-sources"><small>Sources: USDA Food Safety and Inspection Service, safe minimum internal temperature chart; fire service grilling safety guidance (City of Saskatoon Fire, Virginia Department of Health, NFPA).</small></p>"""),
+    ],
+    'faq': [
+      ('Is a leather apron fireproof?', 'No. Thick leather resists sparks, splatter and brief heat better than most fabrics, but it can scorch and burn. Keep a safe distance from open flames and use gloves for hot grates.'),
+      ('What pockets does a BBQ apron need?', 'A thermometer pocket first, then a tong loop, a towel ring and pockets deep enough for a brush and spatula. A sauce-bottle sleeve helps on long smokes.'),
+      ('How do I get grease off a leather BBQ apron?', 'Blot it, sprinkle cornstarch on the spot, leave it overnight and brush it off. Then wipe with a damp cloth and let it dry slowly. Never machine-wash leather.'),
+    ],
+  },
+  {
+    'slug': 'leather-chef-apron-guide',
+    'title': 'Leather Aprons in the Kitchen: A Practical Guide for Cooks and Chefs',
+    'seo_title': 'Is a Leather Apron Good for Cooking? Chef Apron Guide & Hygiene Tips',
+    'desc': 'Where a leather apron shines in a kitchen, where a washable apron is the better choice, the hygiene habits food codes expect, and how to pick a chef apron that lasts.',
+    'date': '2026-12-27', 'read': 7, 'tag': 'Buying guide',
+    'image': '/assets/img/tile-chef.jpg', 'image_alt': 'Chef wearing a brown leather apron in a kitchen', 'image_size': (600, 431), 'card_pos': 'center', 'hero': '/assets/img/detail-stitch.jpg',
+    'sections': [
+      ('good', 'Where leather shines in a kitchen', """
+<p>Leather aprons have become a fixture in open kitchens, coffee bars and pizza places, and not only for the look. Full-grain leather shrugs off hot splashes from the stove, doesn't soak up oil the way cotton does, and wipes clean in seconds between tasks. It also takes years of daily use, where a cloth apron is often worn out in months.</p>
+<p>It is especially good for work at the line, the grill, the pizza oven, the pass and the coffee bar, where the main mess is splashes, flour and steam.</p>"""),
+      ('honest', 'Where a washable apron is the better choice', """
+<p>Leather can be wiped and spot-cleaned, but it can't go through a hot wash. So for jobs where raw meat or poultry juices may soak into the front of your apron, such as breaking down chickens or a butchery shift, many cooks wear a washable or disposable apron for that task, or over the top, and change it afterwards. Food-safety training warns that an apron worn through raw poultry and then vegetable prep can spread germs.</p>
+<p>Think of a leather apron as the everyday layer for cooking and service, not a replacement for a fresh apron after heavy raw-meat work.</p>"""),
+      ('rules', 'What food codes and health inspectors expect', """
+<p>In the US, the FDA Food Code, which most states adopt, requires food employees to wear clean outer clothing. It doesn't require an apron or say what one must be made of, but local health departments can add their own rules, so if you run a commercial kitchen, check with yours.</p>
+<p>The habits food-safety training teaches apply to any apron:</p>
+<ul>
+<li><strong>Take it off when you leave the prep area</strong>, including for breaks and the bathroom.</li>
+<li><strong>Don't wipe your hands on it.</strong> Wiping hands on an apron moves dirt and germs back onto your hands.</li>
+<li><strong>Change your towel often.</strong> A towel tucked into an apron is a known source of contamination; replace it once you have wiped your hands on it.</li>
+<li><strong>Wipe it down</strong> when it gets dirty, and at the end of every shift.</li>
+</ul>"""),
+      ('features', 'Features to look for in a chef apron', """
+<ul>
+<li><strong>Full bib coverage</strong>, from the chest to above the knee, for line work. A half or waist apron suits servers and bartenders better.</li>
+<li><strong>Cross-back straps</strong> that take the weight off your neck over a 10-hour shift.</li>
+<li><strong>Utensil pockets</strong> sized for a thermometer, tasting spoons, a pen and a marker.</li>
+<li><strong>A towel ring</strong>, so the towel isn't tucked into your waistband.</li>
+<li><strong>Reinforced pocket corners and rivets</strong>, which is where cheaper aprons tear first.</li>
+</ul>
+<p>Only carry a knife in a sheath or a purpose-made knife sleeve, never loose in a pocket.</p>"""),
+      ('which', 'Classic or Chef Pro?', """
+<p>Our <a href="/products/classic-leather-apron">Classic Leather Apron</a> ($119, five colours) is the all-rounder: cross-back straps, a deep double front pocket, a towel ring and reinforced corners. It suits home cooks, cafés and baristas.</p>
+<p>The <a href="/products/chef-pro-leather-apron">Chef Pro Leather Apron</a> ($149, brown or black) is our heaviest full-bib apron, with deep utensil pockets, a knife sleeve, a towel ring and the embossed Chef Collection patch. It is built for long shifts on the line.</p>
+<p>Both can be engraved with a name or your restaurant's logo. See the <a href="/collections/leather-chef-aprons">chef apron collection</a>, or read our guide to <a href="/blog/custom-logo-aprons-for-business">custom logo aprons for businesses</a>.</p>"""),
+      ('care', 'Keeping a kitchen apron clean', """
+<p>Wipe it down with a damp cloth after every shift, and spot-clean grease with a little mild soap, then wipe the soap off. Hang it to dry at room temperature, away from ovens and the dish machine. Condition it every few months, more often if you work near heat. Avoid harsh kitchen chemicals, bleach and degreasers on the leather; they dry it out. Full steps are in our <a href="/blog/leather-apron-care-guide">care guide</a>.</p>
+<p class="post-sources"><small>Sources: FDA Food Code, outer clothing and employee hygiene; state and local food-safety guidance on aprons and work clothing.</small></p>"""),
+    ],
+    'faq': [
+      ('Is a leather apron hygienic for cooking?', 'Yes, for everyday cooking and service, as long as you wipe it down regularly, take it off when you leave the prep area and don\'t wipe your hands on it. For heavy raw meat or poultry work, many cooks switch to a washable or disposable apron for that task.'),
+      ('Are leather aprons allowed in restaurants?', 'The FDA Food Code requires clean outer clothing but does not specify apron material. Local health departments can add rules, so check with yours if you run a commercial kitchen.'),
+      ('Can I put a leather chef apron in the washing machine?', 'No. Wipe it with a damp cloth, spot-clean with mild soap, let it dry slowly at room temperature and condition it every few months.'),
+    ],
+  },
+  {
+    'slug': 'artist-apron-guide',
+    'title': 'Artist Apron Guide for Painters and Potters',
+    'seo_title': 'Best Apron for Painters & Potters: Leather Artist Apron Guide',
+    'desc': 'What painters and potters need from an apron: brush pockets, a surface that wipes clean, and why clay dust changes how you should clean any studio apron.',
+    'date': '2026-12-27', 'read': 6, 'tag': 'Buying guide',
+    'image': '/assets/img/tile-artist.jpg', 'image_alt': 'Painter wearing a brown leather artist apron in a studio, holding a brush and palette', 'image_size': (600, 431), 'card_pos': 'center', 'hero': '/assets/img/detail-corner.jpg',
+    'sections': [
+      ('why', 'What an artist apron is for', """
+<p>A studio apron has two jobs: keep paint, glaze and clay off your clothes, and keep your most-used tools within reach so you aren't putting a wet brush down on the table every few minutes. A good one does both without getting in the way when you reach across a canvas or lean over a wheel.</p>"""),
+      ('painters', 'For painters: acrylic, oil and watercolour', """
+<ul>
+<li><strong>Acrylic</strong> wipes off leather easily while it is still wet. Once it dries it forms a plastic film, so wipe drips as you go rather than at the end of the session.</li>
+<li><strong>Oil paint</strong> can be wiped off with a dry cloth, but don't scrub leather with turpentine or mineral spirits; solvents strip the leather's oils and finish.</li>
+<li><strong>Watercolour and gouache</strong> barely mark leather and wipe off with a damp cloth.</li>
+</ul>
+<p>One safety note for oil painters: rags soaked in linseed oil or oil-based mediums can heat up and catch fire on their own as they dry. Don't stuff used rags into an apron pocket or a pile; lay them flat to dry outside or keep them in a sealed metal container with water.</p>"""),
+      ('potters', 'For potters: clay dust changes the rules', """
+<p>Dried clay and powdered glazes contain crystalline silica, and the fine dust is harmful to breathe over the long term. Studio safety guidance from health agencies says the same things again and again: keep things wet, wet-wipe and mop instead of sweeping, and keep dust off your clothing.</p>
+<p>That has two consequences for aprons:</p>
+<ul>
+<li><strong>Fabric aprons trap clay in the weave</strong> and need washing often; university studio guidance specifically says to launder aprons frequently to remove dried clay.</li>
+<li><strong>Wipe-clean surfaces are easier to keep dust-free.</strong> Australian silica safety guidance recommends an apron that can be wiped down often. Leather can be wiped with a damp cloth the same way.</li>
+</ul>
+<p>Whatever your apron is made of, never brush or shake dried clay off it, because that throws the dust into the air you breathe. Wipe it with a damp cloth instead.</p>"""),
+      ('wheel', 'Wheel throwing: an honest note', """
+<p>Throwing on the wheel is wet work, and slip runs down into your lap for hours. Leather handles splashes, but long soaking isn't good for it. If you throw for long sessions, a fully waterproof or split-leg apron may suit the wheel better, and a leather apron is a great fit for hand-building, trimming, glazing, decorating and the rest of studio life. If you do wear leather at the wheel, wipe it down afterwards and let it dry slowly at room temperature.</p>"""),
+      ('features', 'Features to look for', """
+<ul>
+<li><strong>Wide, deep brush pockets</strong> that hold brushes upright, bristles up.</li>
+<li><strong>A slot for a palette knife</strong> or trimming tool.</li>
+<li><strong>A towel ring</strong>, so a rag is always at your hip.</li>
+<li><strong>Cross-back straps</strong> that don't pull on your neck when you lean forward to paint or work at the bench.</li>
+<li><strong>Reinforced corners</strong>, because pocket corners take the most strain.</li>
+</ul>
+<p>Our <a href="/products/artist-studio-leather-apron">Artist Studio Leather Apron</a> is made to order in full-grain leather with wide brush pockets, a palette-knife slot, a towel ring and reinforced corners. Browse the <a href="/collections/leather-artist-aprons">artist apron collection</a>.</p>"""),
+      ('care', 'Care between sessions', """
+<p>Wipe off wet paint, glaze or slip as you go, give the apron a damp-cloth wipe at the end of the day, and hang it to dry away from kilns and heaters. Condition it every few months. Paint marks that won't come off are part of an artist apron's character; many painters like theirs that way. See the full <a href="/blog/leather-apron-care-guide">care guide</a>.</p>
+<p class="post-sources"><small>Sources: Australian Government silica safety guidance for pottery and ceramics; Washington State Department of Health, ceramics safety; NIOSH studio safety reference; Eastern Washington University ceramics safety guidance.</small></p>"""),
+    ],
+    'faq': [
+      ('Is a leather apron good for painting?', 'Yes. Wet acrylic, watercolour and oil paint wipe off full-grain leather easily, and brush pockets keep tools close. Avoid scrubbing leather with solvents like turpentine.'),
+      ('What apron is best for pottery?', 'One that keeps clay dust off your clothes and is easy to clean without making dust. Wipe-clean aprons, including leather, can be wiped with a damp cloth; fabric aprons should be washed often. For long wheel sessions, a waterproof apron may suit better.'),
+      ('How do I clean clay off a leather apron?', 'Wipe it with a damp cloth. Never brush or shake dried clay off, because that puts silica dust into the air. Let the apron dry slowly at room temperature.'),
+    ],
+  },
+  {
     'slug': 'leather-apron-care-guide',
     'title': 'How to Clean and Care for a Leather Apron',
     'seo_title': 'How to Clean & Care for a Leather Apron (Simple Guide)',
@@ -553,7 +696,7 @@ def build_index():
          'blogPost': [{'@type': 'BlogPosting', 'headline': p['title'], 'url': f"{SITE}/blog/{p['slug']}", 'datePublished': p['date'], 'image': SITE + p['image']} for p in POSTS]},
     ]
     cards = ''.join(card(p) for p in POSTS)
-    out = head('Leather Apron Blog: Care Guides & Buying Advice | Custom Leather Apron', desc, url, POSTS[0]['image'], 'website', ld) + f'''  <section class="policy-hero post-hero">
+    out = head('Leather Apron Blog: Care Guides & Buying Advice | Custom Leather Apron', desc, url, next(p['image'] for p in POSTS if p['image'].startswith('/assets/img/blog-')), 'website', ld) + f'''  <section class="policy-hero post-hero">
     <img class="ph-bg" src="/assets/img/about-banner.jpg" alt="" aria-hidden="true">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb" style="color:#CFC3B4"><a href="/" style="color:#CFC3B4">Home</a>{SEP}<span>Blog</span></nav>
