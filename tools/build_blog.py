@@ -115,7 +115,7 @@ POSTS = [
     'seo_title': 'Best Apron for Painters & Potters: Leather Artist Apron Guide',
     'desc': 'What painters and potters need from an apron: brush pockets, a surface that wipes clean, and why clay dust changes how you should clean any studio apron.',
     'date': '2026-12-27', 'read': 6, 'tag': 'Buying guide',
-    'image': '/assets/img/blog-artist-apron.jpg', 'image_alt': 'Paint-splattered brown leather artist apron with brushes, a palette knife and a sponge in its pockets, beside a pottery wheel', 'image_size': (1600, 818), 'card_pos': 'left center', 'hero': '/assets/img/detail-corner.jpg',
+    'image': '/assets/img/blog-artist-apron.jpg', 'image_alt': 'Paint-splattered brown leather artist apron with brushes, a palette knife and a sponge in its pockets, beside a pottery wheel', 'image_size': (1600, 819), 'card_pos': 'left center', 'hero': '/assets/img/detail-corner.jpg',
     'sections': [
       ('why', 'What an artist apron is for', """
 <p>A studio apron has two jobs: keep paint, glaze and clay off your clothes, and keep your most-used tools within reach so you aren't putting a wet brush down on the table every few minutes. A good one does both without getting in the way when you reach across a canvas or lean over a wheel.</p>"""),
